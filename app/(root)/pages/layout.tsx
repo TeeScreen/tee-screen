@@ -16,7 +16,7 @@ import { ThemeSwitcher } from "@/components/sidebar/theme-switcher";
 import {redirect} from "next/navigation";
 import {auth} from "@/lib/better-auth/auth";
 import {headers} from "next/dist/server/request/headers";
-import {applyScreenChange, getUserInfo, isUserAdmin} from "@/lib/actions/user.actions";
+import {applyScreenChange, getUserInfo, isAccountAdmin} from "@/lib/actions/user.actions";
 import { ApplyDialog } from "@/components/ApplyDialogue";
 import {toast} from "sonner";
 import { DiscardDialog } from "@/components/DiscardDialogue";
@@ -36,7 +36,12 @@ export default async function Layout({ children }: Readonly<{ children: ReactNod
   const isFootball = userInfo?.screenJson?.isFootballClub ?? false;
   const isGolf = (userInfo?.screenJson?.isGolfClub && userInfo?.screenJson?.CanEditHoles) ?? false;
   const hasCheckIn = userInfo?.screenJson?.hasCheckInFunctionality ?? false;
-  const isAdmin = await isUserAdmin(userInfo?.loadedAccount);
+  const hasGolfGenius = Boolean(
+      userInfo?.screenJson?.isGolfClub &&
+      userInfo?.screenJson?.golfgenius_api_key &&
+      String(userInfo?.screenJson?.golfgenius_api_key).trim() !== ""
+  );
+  const isAdmin = await isAccountAdmin(userInfo?.loadedAccount);
 
 
   const cookieStore = await cookies();
@@ -49,7 +54,7 @@ export default async function Layout({ children }: Readonly<{ children: ReactNod
   return (
     <SidebarProvider defaultOpen={defaultOpen}>
       <AppSidebar variant={variant} collapsible={collapsible} loadedScreen={loadedScreen} user={session?.user}
-                  subScreenTypes={{ isFootball, isGolf, hasCheckIn, isAdmin}}
+                  subScreenTypes={{ isFootball, isGolf, hasCheckIn, isAdmin, hasGolfGenius }}
       />
       <SidebarInset
         className={cn(
@@ -72,6 +77,8 @@ export default async function Layout({ children }: Readonly<{ children: ReactNod
               <Separator orientation="vertical" className="mx-2 data-[orientation=vertical]:h-4" />
             </div>
             <div className="flex items-center gap-2">
+              <GuideMenu />
+
               <LayoutControls />
               <ThemeSwitcher />
               <AccountSwitcher userName={userInfo.fullName} userRole={userInfo.role}/>
@@ -80,10 +87,6 @@ export default async function Layout({ children }: Readonly<{ children: ReactNod
         </header>
         <div className="h-full p-4 md:p-6">{children}</div>
 
-        {/* Floating Guide Menu*/}
-        <div className="fixed bottom-4 right-4 z-50">
-          <GuideMenu />
-        </div>
       </SidebarInset>
     </SidebarProvider>
   );

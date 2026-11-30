@@ -34,22 +34,72 @@ export const PreviewOverlayModal = memo(function PreviewOverlayModal({
         return url; // fallback for other URLs
     };
 
+    const requiresProxy = (url: string) => {
+        try {
+            const hostname = new URL(url).hostname.toLowerCase();
+
+            const proxyDomains = [
+                "www.thebelfry.com",
+                "https://www.thebelfry.com",
+                "www.basingstokegolfclub",
+                "https://www.basingstokegolfclub.co.uk",
+                "https://basingstoke.intelligentgolf",
+                "https://www.headingleygolfclub.co.uk",
+                "www.headingleygolfclub.co.uk",
+                "https://www.hockleygolfclub.com",
+                "www.hockleygolfclub.com",
+                "https://wrexham.intelligentgolf",
+                "https://www.wrexhamgolfclub.co.uk"
+
+
+                // Add known sites that require proxying
+            ];
+
+            return proxyDomains.some(
+                domain => hostname === domain || hostname.startsWith(`${domain}`)
+            );
+        } catch {
+            return false;
+        }
+    };
+
     switch (overlayContent.type) {
-        case 'url':
+        case 'url': {
+            let url = overlayContent.src;
+
+            if(requiresProxy(url))
+            {
+                url = `/api/proxy?url=${encodeURIComponent(overlayContent.src)}`;
+            }
+            const [isLoading, setIsLoading] = React.useState(true);
+
             return (
-                <div className="absolute inset-0 z-50 flex items-center justify-center">
+                <div className="absolute inset-0 z-50 flex items-center justify-center bg-white">
+                    {/* Loading Spinner Overlay */}
+                    {isLoading && (
+                        <div
+                            className="absolute inset-0 z-20 flex flex-col items-center justify-center bg-white/90 backdrop-blur-sm transition-opacity">
+                            <div
+                                className="w-8 h-8 border-4 border-blue-600 border-t-transparent rounded-full animate-spin mb-2"></div>
+                            <p className="text-sm font-medium text-gray-600">Loading website ...</p>
+                        </div>
+                    )}
+
                     <iframe
-                        src={getSafeUrl(overlayContent.src)}
-                        className="w-full h-full bg-white"
+                        src={url}
+                        className="w-full h-full bg-white relative z-10"
+                        onLoad={() => setIsLoading(false)}
                     />
+
                     <button
-                        className="absolute top-4 right-4 bg-red-600 text-white rounded-full h-[3.5vh] w-[3.5vh] flex items-center justify-center font-bold text-[1.5vh]"
+                        className="absolute top-4 right-4 z-30 bg-red-600 text-white rounded-full h-[3.5vh] w-[3.5vh] flex items-center justify-center font-bold text-[1.5vh]"
                         onClick={onClose}
                     >
                         ×
                     </button>
                 </div>
             );
+        }
 
         case 'full':
             return (
@@ -178,9 +228,10 @@ export const PreviewOverlayModal = memo(function PreviewOverlayModal({
             break;
 
         case 'handicap':
-            if(overlayContent.handicapData) {
+            if (overlayContent.handicapData) {
                 return (
-                    <div className="absolute top-[10%] bottom-[25%] left-0 right-0 z-50 flex items-center justify-center">
+                    <div
+                        className="absolute top-[10%] bottom-[25%] left-0 right-0 z-50 flex items-center justify-center">
                         <PreviewHandicapCalculator
                             handicapData={overlayContent.handicapData}
                             onClose={onClose}

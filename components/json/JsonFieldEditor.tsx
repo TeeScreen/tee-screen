@@ -78,9 +78,19 @@ export function JsonFieldEditor({
     });
 
     /* -------------------------------------------------------
-       Sync when server sends new JSON
+       Track whether user is actively editing (ref so it's
+       always current inside effects/closures without stale
+       captures)
+    ------------------------------------------------------- */
+    const isEditingRef = useRef(false);
+
+    /* -------------------------------------------------------
+       Sync when server sends new JSON — but ONLY when the
+       user is not mid-edit. This prevents the saved response
+       from jumping/resetting the inputs while they type.
     ------------------------------------------------------- */
     useEffect(() => {
+        if (isEditingRef.current) return;
         setLocalJson(json);
         setDraftJson(json);
         if (hiddenInputRef.current) {
@@ -99,9 +109,10 @@ export function JsonFieldEditor({
         if (editingTimer.current) clearTimeout(editingTimer.current);
 
         editingTimer.current = setTimeout(() => {
+            isEditingRef.current = false;
             setIsEditing(false);
             autoSave(updatedJson);
-        }, 1000); // user stopped typing for 600ms
+        }, 1000);
     }
 
     const autoSave = async (updatedJson: any) => {
@@ -121,9 +132,9 @@ export function JsonFieldEditor({
        Handle field change
     ------------------------------------------------------- */
     function handleChange(path: string, value: any) {
+        isEditingRef.current = true;
         setIsEditing(true);
 
-        console.log(path, value);
         const updated = setValue(localJson, path, value);
         setLocalJson(updated);
         setDraftJson(updated);
@@ -207,12 +218,12 @@ export function JsonFieldEditor({
     ------------------------------------------------------- */
     return (
         <div className={`space-y-6`}>
-            {isSaving && (
-                <div className="flex items-center gap-2 text-sm text-muted-foreground">
+            {/*{isSaving && (
+                <div className="absolute top-0 right-0 flex items-center gap-2 text-sm text-muted-foreground">
                     <Loader2 className="h-4 w-4 animate-spin" />
                     Saving…
                 </div>
-            )}
+            )}*/}
 
             {Object.entries(groups).map(([tag, fields]) => (
                 <div key={tag} className="space-y-4 border rounded-lg p-4">
@@ -238,7 +249,17 @@ export function JsonFieldEditor({
                                     }
 
                                     if (field.type === "color") {
-                                        const rgba = currentValue || { r: 0, g: 0, b: 0, a: 1 };
+
+                                        let rgba = currentValue || { r: 0, g: 0, b: 0, a: 1 };
+
+                                        if (
+                                            rgba.r === 1 &&
+                                            rgba.g === 1 &&
+                                            rgba.b === 1 &&
+                                            rgba.a === 1
+                                        ) {
+                                            rgba = json.UIColor;
+                                        }
 
                                         const toHex = (c: any) => {
                                             if (!c || c.r == null || c.g == null || c.b == null) {
@@ -266,6 +287,7 @@ export function JsonFieldEditor({
 
                                                 <ColorPickerWrapper
                                                     defaultColor={hex}
+                                                    defaultAlpha={rgba.a}
                                                     recentColors={[
                                                         toHex(localJson.TopNoticeBoardColour),
                                                         toHex(localJson.MiddleNoticeBoardColour),

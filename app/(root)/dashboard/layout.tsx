@@ -14,7 +14,7 @@ import { ThemeSwitcher } from "@/components/sidebar/theme-switcher";
 import { redirect } from "next/navigation";
 import { auth } from "@/lib/better-auth/auth";
 import { headers } from "next/dist/server/request/headers";
-import {getUserInfo, isUserAdmin} from "@/lib/actions/user.actions";
+import {getUserInfo, isAccountAdmin} from "@/lib/actions/user.actions";
 import { ApplyDialog } from "@/components/ApplyDialogue";
 import { DiscardDialog } from "@/components/DiscardDialogue";
 import { ScreenCollaborators } from "@/components/screen/ScreenCollaborators";
@@ -53,8 +53,13 @@ try {
     const isFootball = userInfo?.screenJson?.isFootballClub ?? false;
     const isGolf = (userInfo?.screenJson?.isGolfClub && userInfo?.screenJson?.CanEditHoles) ?? false;
     const hasCheckIn = userInfo?.screenJson?.hasCheckInFunctionality ?? false;
+    const hasGolfGenius = Boolean(
+        userInfo?.screenJson?.isGolfClub &&
+        userInfo?.screenJson?.golfgenius_api_key &&
+        String(userInfo?.screenJson?.golfgenius_api_key).trim() !== ""
+    );
 
-    const isAdmin = await isUserAdmin(userInfo?.loadedAccount);
+    const isAdmin = await isAccountAdmin(userInfo?.loadedAccount);
 
     const loadedScreen = userInfo?.loadedScreen ?? "";
     const cookieStore = await cookies();
@@ -71,7 +76,7 @@ try {
                 variant={variant}
                 collapsible={collapsible}
                 loadedScreen={loadedScreen}
-                subScreenTypes={{ isFootball, isGolf, hasCheckIn, isAdmin}}
+                subScreenTypes={{ isFootball, isGolf, hasCheckIn, isAdmin, hasGolfGenius }}
                 user={session?.user}
             />
 
@@ -107,6 +112,8 @@ try {
                         </div>
 
                         <div className="flex items-center gap-2">
+                            <GuideMenu />
+
                             <LayoutControls />
                             <div className="hidden sm:flex">
                                 <ThemeSwitcher />
@@ -126,17 +133,11 @@ try {
                     </div>
 
                     {/* Sticky preview panel */}
-                    <div className="md:block sticky top-12 h-screen">
+                    <div className="md:block sticky top-12 h-[calc(99vh-3rem)]">
                         <PreviewPanel loadedScreen={loadedScreen} />
                     </div>
                 </div>
 
-
-
-                {/* Floating Guide Menu*/}
-                <div className="fixed bottom-4 right-4 z-50">
-                    <GuideMenu />
-                </div>
             </SidebarInset>
         </SidebarProvider>
     );
