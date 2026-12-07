@@ -10,14 +10,19 @@ export type OverlayType =
     | 'ssImage'
     | 'ssVid'
     | 'golfHole'
-    | 'handicap';
+    | 'holeGuide'
+    | 'handicap'
+    | 'checkIn';
 
 export interface OverlayContent {
     type: OverlayType;
     src: string;
     hole?: GolfHole;
+    holes?: GolfHole[];
     tees?: TeeSettings;
     handicapData?: HandicapTeeData[];
+    courseName?: string;
+    clubName?: string;
 }
 
 
@@ -75,6 +80,12 @@ export interface HandicapTeeData {
     par: number
     courseRating: number
     slopeRating: number
+    frontNinePar?: number
+    frontNineCourseRating?: number
+    frontNineSlopeRating?: number
+    backNinePar?: number
+    backNineCourseRating?: number
+    backNineSlopeRating?: number
 }
 
 
@@ -149,8 +160,10 @@ export interface PreviewUiConfig {
     setTabIconsToFill: boolean;
     isFootballClub: boolean;
     isGolfClub: boolean;
+    hasCheckInFunctionality: boolean;
     hideHolesOnScreen: boolean;
     hideMatchCentre: boolean;
     replaceNews: boolean;
+    golfGeniusAPI: boolean;
     footballNews: string;
 }

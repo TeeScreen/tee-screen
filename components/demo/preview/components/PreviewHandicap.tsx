@@ -1,296 +1,281 @@
 'use client'
 
 import React, { memo, useState } from 'react'
-
-interface HandicapTeeData {
-    displayedName: string
-    gender: string
-    par: number
-    courseRating: number
-    slopeRating: number
-}
+import { X } from 'lucide-react'
+import type { HandicapTeeData } from '../types'
+import { resolveAccentButtonColors } from '../utils'
 
 interface PreviewHandicapCalculatorProps {
     handicapData: HandicapTeeData[]
+    courseName?: string
+    uiColor?: string
+    textColor?: string
     onClose: () => void
 }
 
+type HoleMode = 'F9' | 'B9' | '18'
+
 export const PreviewHandicapCalculator = memo(function PreviewHandicapCalculator({
-                                                                                     handicapData,
-                                                                                     onClose,
-                                                                                 }: PreviewHandicapCalculatorProps) {
-    const [handicapIndex, setHandicapIndex] = useState<number>(0)
-    const [holes, setHoles] = useState<'F9' | 'B9' | '18'>('18')
+    handicapData,
+    courseName,
+    uiColor = '#333333',
+    textColor = 'text-white',
+    onClose,
+}: PreviewHandicapCalculatorProps) {
+    const [handicapInput, setHandicapInput] = useState<string>('')
+    const [holes, setHoles] = useState<HoleMode>('18')
     const [rounded, setRounded] = useState<boolean>(true)
     const [allowance, setAllowance] = useState<number>(100)
 
-    const GREEN = '#4CAF50'
-    const GREY_BTN = '#E0E0E0'
-    const BORDER = '#D6D6D6'
-    const TEXT = '#333333'
+    const parsedIndex = parseFloat(handicapInput)
+    const hasValidIndex =
+        handicapInput.trim() !== '' &&
+        handicapInput.trim() !== '-' &&
+        handicapInput.trim() !== '.' &&
+        !Number.isNaN(parsedIndex)
 
-    const calculateCH = (tee: HandicapTeeData) => {
-        const base =
-            handicapIndex * (tee.slopeRating / 113) +
-            (tee.courseRating - tee.par)
+    const getTeeMetrics = (tee: HandicapTeeData) => {
+        if (holes === 'F9') {
+            return {
+                par: Number(tee.frontNinePar) || 0,
+                courseRating: Number(tee.frontNineCourseRating) || 0,
+                slopeRating: Number(tee.frontNineSlopeRating) || 0,
+                isNineHole: true,
+            }
+        }
+        if (holes === 'B9') {
+            return {
+                par: Number(tee.backNinePar) || 0,
+                courseRating: Number(tee.backNineCourseRating) || 0,
+                slopeRating: Number(tee.backNineSlopeRating) || 0,
+                isNineHole: true,
+            }
+        }
+        return {
+            par: Number(tee.par) || 0,
+            courseRating: Number(tee.courseRating) || 0,
+            slopeRating: Number(tee.slopeRating) || 0,
+            isNineHole: false,
+        }
+    }
 
+    const formatCalculated = (tee: HandicapTeeData) => {
+        if (!hasValidIndex) return ''
+        const { par, courseRating, slopeRating, isNineHole } = getTeeMetrics(tee)
+        if (par <= 0 || slopeRating <= 0 || courseRating <= 0) return '-'
+
+        const effectiveIndex = isNineHole ? parsedIndex / 2 : parsedIndex
+        const base = effectiveIndex * (slopeRating / 113) + (courseRating - par)
         const allowed = base * (allowance / 100)
 
-        return rounded ? Math.round(allowed) : allowed
+        return rounded ? String(Math.round(allowed)) : allowed.toFixed(2)
     }
+
+    const {
+        bgColor: activeBgColor,
+        textClass: activeTextClass,
+        isLight: isLightUiColor,
+    } = resolveAccentButtonColors(uiColor, textColor)
+
+    const getSelectedButtonStyle = (active: boolean): React.CSSProperties | undefined =>
+        active
+            ? {
+                  backgroundColor: activeBgColor,
+                  borderColor: isLightUiColor ? '#525252' : activeBgColor,
+              }
+            : undefined
 
     return (
         <div
-            className="w-full h-full bg-white shadow-xl relative flex flex-col overflow-hidden calc-wrapper"
-            style={{ padding: 'calc(var(--svh) * 3)' }}
+            className="w-full max-h-full bg-white rounded-[2.2vh] shadow-2xl flex flex-col p-[2vh] overflow-hidden"
+            onClick={(e) => e.stopPropagation()}
         >
-
-
-        {/* Close Button */}
-            <button
-                className="absolute bg-red-600 text-white flex items-center justify-center font-bold"
-                style={{
-                    top: 'calc(var(--svh) * 3)',
-                    right: 'calc(var(--svh) * 3)',
-                    width: 'calc(var(--svh) * 7)',
-                    height: 'calc(var(--svh) * 7)',
-                    fontSize: 'calc(var(--svh) * 3.5)',
-                }}
-                onClick={onClose}
-            >
-                ×
-            </button>
-
-            {/* UPPER 21/2 */}
-            <div
-                className="flex flex-col"
-                style={{
-                    height: '50%',
-                    gap: 'calc(var(--svh) * 2)',
-                }}
-            >
-                {/* Title */}
-                <h2
-                    className="text-center font-bold"
-                    style={{
-                        fontSize: 'calc(var(--svh) * 4.5)',
-                    }}
-                >
-                    Handicap Calculator
-                </h2>
-
-                {/* Hole Selection */}
-                <div className="flex justify-center">
-                    {['F9', 'B9', '18'].map((h) => {
-                        const active = holes === h
-                        return (
-                            <button
-                                key={h}
-                                onClick={() => setHoles(h as any)}
-                                className=" border font-semibold"
-                                style={{
-                                    padding: 'calc(var(--svh) * 1.2) calc(var(--svh) * 4)',
-                                    fontSize: 'calc(var(--svh) * 2.6)',
-                                    backgroundColor: active ? GREEN : GREY_BTN,
-                                    color: active ? 'white' : TEXT,
-                                    borderColor: active ? GREEN : BORDER,
-                                }}
-                            >
-                                {h === 'F9' ? 'Front 9' : h === 'B9' ? 'Back 9' : '18 Holes'}
-                            </button>
-                        )
-                    })}
+            {/* Header */}
+            <div className="flex items-start justify-between gap-2">
+                <div className="min-w-0">
+                    <h2 className="text-[2.4vh] font-bold text-black leading-tight">
+                        Handicap Calculator
+                    </h2>
+                    {courseName && (
+                        <p className="text-[1.65vh] font-medium text-neutral-600 leading-tight mt-[0.2vh] truncate">
+                            {courseName}
+                        </p>
+                    )}
                 </div>
 
-                {/* Handicap Index */}
-                <div
-                    className="flex flex-col items-center"
-                    style={{
-                        paddingLeft: 'calc(var(--svh) * 2)',
-                        paddingRight: 'calc(var(--svh) * 2)',
-                    }}
+                <button
+                    type="button"
+                    aria-label="Close Handicap Calculator"
+                    onClick={onClose}
+                    className="w-[3.4vh] h-[3.4vh] rounded-[0.6vh] bg-[#C4C4C4] hover:bg-[#B2B2B2] border border-neutral-400 flex items-center justify-center text-neutral-700 shrink-0 transition cursor-pointer"
                 >
-                    <label
-                        className="font-semibold"
-                        style={{
-                            fontSize: 'calc(var(--svh) * 2.2)',
-                            marginBottom: 'calc(var(--svh) * 1)',
-                            textAlign: 'center',
-                        }}
-                    >
-                        Handicap Index
-                    </label>
-
-                    <input
-                        type="text"                     // must be text to control decimals + max length
-                        inputMode="decimal"             // mobile keyboard shows numbers + decimal
-                        maxLength={5}                   // total characters allowed
-                        value={handicapIndex}
-                        onChange={(e) => {
-                            const v = e.target.value;
-
-                            // Allow only digits + one decimal point
-                            if (/^\d*\.?\d*$/.test(v)) {
-                                setHandicapIndex(parseInt(v));
-                            }
-                        }}
-                        style={{
-                            width: 'calc(var(--svh) * 20)',      // narrow input
-                            maxWidth: '60%',
-                            padding: 'calc(var(--svh) * 1.2)',
-                            fontSize: 'calc(var(--svh) * 2.6)',
-                            border: `1px solid ${BORDER}`,
-                            borderRadius: 'calc(var(--svh) * 0.8)',
-                            textAlign: 'center',
-                        }}
-                    />
-                </div>
-
-
-                {/* Rounded / Unrounded + Allowance (single line, no gaps) */}
-                <div
-                    className="flex items-center justify-center"
-                    style={{
-                        gap: 'calc(var(--svh) * 1)',
-                        marginTop: 'calc(var(--svh) * 1)',
-                    }}
-                >
-                    <div>
-                    {/* Rounded */}
-                    <button
-                        onClick={() => setRounded(true)}
-                        className=" border font-semibold"
-                        style={{
-                            padding: 'calc(var(--svh) * 1) calc(var(--svh) * 3)',
-                            fontSize: 'calc(var(--svh) * 2.2)',
-                            backgroundColor: rounded ? GREEN : GREY_BTN,
-                            color: rounded ? 'white' : TEXT,
-                            borderColor: rounded ? GREEN : BORDER,
-                        }}
-                    >
-                        Rounded
-                    </button>
-
-                    {/* Unrounded */}
-                    <button
-                        onClick={() => setRounded(false)}
-                        className=" border font-semibold"
-                        style={{
-                            padding: 'calc(var(--svh) * 1) calc(var(--svh) * 3)',
-                            fontSize: 'calc(var(--svh) * 2.2)',
-                            backgroundColor: !rounded ? GREEN : GREY_BTN,
-                            color: !rounded ? 'white' : TEXT,
-                            borderColor: !rounded ? GREEN : BORDER,
-                        }}
-                    >
-                        Unrounded
-                    </button>
-                    </div>
-
-                    {/* Allowance Label (smaller) */}
-                    <span
-                        style={{
-                            fontSize: 'calc(var(--svh) * 1.8)',
-                            fontWeight: 600,
-                            marginLeft: 'calc(var(--svh) * 1)',
-                        }}
-                    >
-                        Allowance:
-                    </span>
-
-                    {/* Minus */}
-                    <button
-                        onClick={() => setAllowance((a) => Math.max(0, a - 5))}
-                        className=" font-bold flex items-center justify-center"
-                        style={{
-                            width: 'calc(var(--svh) * 5)',
-                            height: 'calc(var(--svh) * 5)',
-                            backgroundColor: GREY_BTN,
-                            fontSize: 'calc(var(--svh) * 2.5)',
-                        }}
-                    >
-                        –
-                    </button>
-
-
-                    {/* Plus */}
-                    <button
-                        onClick={() => setAllowance((a) => Math.min(200, a + 5))}
-                        className=" font-bold flex items-center justify-center"
-                        style={{
-                            width: 'calc(var(--svh) * 5)',
-                            height: 'calc(var(--svh) * 5)',
-                            backgroundColor: GREY_BTN,
-                            fontSize: 'calc(var(--svh) * 2.5)',
-                        }}
-                    >
-                        +
-                    </button>
-
-                    {/* Allowance Value (smaller) */}
-                    <span
-                        className="font-bold"
-                        style={{
-                            fontSize: 'calc(var(--svh) * 2.2)',
-                            minWidth: 'calc(var(--svh) * 5)',
-                            textAlign: 'center',
-                        }}
-                    >
-                        {allowance}%
-                    </span>
-                </div>
+                    <X className="w-[2.1vh] h-[2.1vh] stroke-[2.5]" />
+                </button>
             </div>
 
-            {/* LOWER 1/2 — SCROLLABLE */}
-            <div
-                className="overflow-y-auto"
-                style={{
-                    height: '50%',
-                    borderTop: `1px solid ${BORDER}`,
-                    marginTop: 'calc(var(--svh) * 2)',
-                    paddingTop: 'calc(var(--svh) * 2)',
-                }}
-            >
-                <table
-                    className="w-full border-collapse"
-                    style={{
-                        fontSize: 'calc(var(--svh) * 2.6)',
-                    }}
-                >
-                    <thead>
-                    <tr
-                        className="font-semibold text-left"
-                        style={{ borderBottom: `1px solid ${BORDER}` }}
-                    >
-                        <th className="py-[calc(var(--svh)*1)]">Tee</th>
-                        <th className="py-[calc(var(--svh)*1)]">Gender</th>
-                        <th className="py-[calc(var(--svh)*1)]">Par</th>
-                        <th className="py-[calc(var(--svh)*1)]">Course Rating</th>
-                        <th className="py-[calc(var(--svh)*1)]">Slope Rating</th>
-                        <th className="py-[calc(var(--svh)*1)]">Calculated</th>
-                    </tr>
-                    </thead>
+            {/* Hole Selection */}
+            <div className="grid grid-cols-3 gap-[0.4vh] mt-[1vh] shrink-0">
+                {(
+                    [
+                        { id: 'F9', label: 'Front 9' },
+                        { id: 'B9', label: 'Back 9' },
+                        { id: '18', label: '18 Holes' },
+                    ] as const
+                ).map((item) => {
+                    const active = holes === item.id
 
-                    <tbody>
-                    {handicapData.map((tee) => (
-                        <tr
-                            key={tee.displayedName + tee.gender}
-                            style={{ borderBottom: `1px solid ${BORDER}` }}
+                    return (
+                        <button
+                            key={item.id}
+                            type="button"
+                            onClick={() => setHoles(item.id)}
+                            style={getSelectedButtonStyle(active)}
+                            className={`py-[0.55vh] rounded-[0.7vh] border text-[1.5vh] font-medium transition cursor-pointer ${
+                                active
+                                    ? `${activeTextClass} ${isLightUiColor ? 'font-semibold ring-1 ring-black/30' : ''}`
+                                    : 'bg-white text-black border-neutral-500 hover:bg-neutral-50'
+                            }`}
                         >
-                            <td className="py-[calc(var(--svh)*1)]">{tee.displayedName}</td>
-                            <td>{tee.gender}</td>
-                            <td>{tee.par}</td>
-                            <td>{tee.courseRating}</td>
-                            <td>{tee.slopeRating}</td>
-                            <td className="font-bold">
-                                {calculateCH(tee).toFixed(rounded ? 0 : 2)}
-                            </td>
-                        </tr>
-                    ))}
-                    </tbody>
-                </table>
+                            {item.label}
+                        </button>
+                    )
+                })}
             </div>
 
+            {/* Handicap Index Input */}
+            <div className="flex flex-col items-center mt-[1.1vh] shrink-0">
+                <label className="text-[1.5vh] font-medium text-black text-center mb-[0.5vh]">
+                    Enter your Handicap Index
+                    <sup className="text-[0.95vh] ml-[0.1vh]">®</sup>
+                </label>
+
+                <input
+                    type="text"
+                    inputMode="decimal"
+                    maxLength={6}
+                    placeholder="0.00"
+                    value={handicapInput}
+                    onChange={(e) => {
+                        const v = e.target.value
+                        if (/^-?\d*\.?\d*$/.test(v)) {
+                            setHandicapInput(v)
+                        }
+                    }}
+                    className="w-[62%] h-[4.4vh] rounded-[0.7vh] border border-neutral-500 bg-white text-center text-[2.3vh] text-black placeholder:text-neutral-400 focus:outline-none focus:ring-2 focus:ring-neutral-400"
+                />
+            </div>
+
+            {/* Handicap Allowance */}
+            <div className="flex items-center justify-center gap-[0.7vh] mt-[1.1vh] shrink-0">
+                <span className="text-[1.4vh] font-medium text-black mr-[0.3vh]">
+                    Handicap Allowance
+                </span>
+
+                <button
+                    type="button"
+                    aria-label="Decrease allowance"
+                    onClick={() => setAllowance((a) => Math.max(0, a - 5))}
+                    className="w-[3vh] h-[3vh] rounded-[0.5vh] bg-[#D9D9D9] hover:bg-[#CACACA] text-neutral-700 font-bold text-[1.8vh] flex items-center justify-center transition cursor-pointer"
+                >
+                    -
+                </button>
+
+                <button
+                    type="button"
+                    aria-label="Increase allowance"
+                    onClick={() => setAllowance((a) => Math.min(200, a + 5))}
+                    className="w-[3vh] h-[3vh] rounded-[0.5vh] bg-[#D9D9D9] hover:bg-[#CACACA] text-neutral-700 font-bold text-[1.8vh] flex items-center justify-center transition cursor-pointer"
+                >
+                    +
+                </button>
+
+                <input
+                    type="number"
+                    min={0}
+                    max={200}
+                    value={allowance}
+                    onChange={(e) => {
+                        const val = parseInt(e.target.value, 10)
+                        if (Number.isNaN(val)) {
+                            setAllowance(0)
+                        } else {
+                            setAllowance(Math.min(200, Math.max(0, val)))
+                        }
+                    }}
+                    className="w-[5.5vh] h-[3vh] rounded-[0.6vh] border border-neutral-500 bg-white text-center text-[1.45vh] font-medium text-black focus:outline-none [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
+                />
+
+                <span className="text-[1.45vh] font-medium text-black">%</span>
+            </div>
+
+            {/* Rounded / Unrounded */}
+            <div className="grid grid-cols-2 gap-[0.5vh] mt-[1vh] shrink-0">
+                <button
+                    type="button"
+                    onClick={() => setRounded(true)}
+                    style={getSelectedButtonStyle(rounded)}
+                    className={`py-[0.5vh] rounded-[0.7vh] border text-[1.5vh] font-medium transition cursor-pointer ${
+                        rounded
+                            ? `${activeTextClass} ${isLightUiColor ? 'font-semibold ring-1 ring-black/30' : ''}`
+                            : 'bg-white text-black border-neutral-500 hover:bg-neutral-50'
+                    }`}
+                >
+                    Rounded
+                </button>
+
+                <button
+                    type="button"
+                    onClick={() => setRounded(false)}
+                    style={getSelectedButtonStyle(!rounded)}
+                    className={`py-[0.5vh] rounded-[0.7vh] border text-[1.5vh] font-medium transition cursor-pointer ${
+                        !rounded
+                            ? `${activeTextClass} ${isLightUiColor ? 'font-semibold ring-1 ring-black/30' : ''}`
+                            : 'bg-white text-black border-neutral-500 hover:bg-neutral-50'
+                    }`}
+                >
+                    Unrounded
+                </button>
+            </div>
+
+            {/* Table Header */}
+            <div className="bg-[#333333] text-white rounded-[0.7vh] px-[0.8vh] py-[0.5vh] grid grid-cols-[1.05fr_1fr_0.65fr_1.1fr_1.1fr_1.1fr] items-center text-center text-[1.1vh] font-semibold leading-tight mt-[1.1vh] shrink-0">
+                <span>Tee</span>
+                <span>Gender</span>
+                <span>Par</span>
+                <span>
+                    Course
+                    <br />
+                    Rating
+                </span>
+                <span>
+                    Slope
+                    <br />
+                    Rating
+                </span>
+                <span>Calculated</span>
+            </div>
+
+            {/* Table Rows */}
+            <div className="flex-1 overflow-y-auto mt-[0.55vh] space-y-[0.5vh] min-h-0 scrollbar-hide">
+                {handicapData.map((tee, idx) => {
+                    const { par, courseRating, slopeRating } = getTeeMetrics(tee)
+                    const calculated = formatCalculated(tee)
+
+                    return (
+                        <div
+                            key={`${tee.displayedName}-${tee.gender}-${idx}`}
+                            className="bg-[#E6E6E6] rounded-full px-[0.8vh] py-[0.55vh] grid grid-cols-[1.05fr_1fr_0.65fr_1.1fr_1.1fr_1.1fr] items-center text-center text-[1.1vh] text-neutral-800"
+                        >
+                            <span className="truncate px-[0.2vh]">{tee.displayedName}</span>
+                            <span className="truncate px-[0.2vh]">{tee.gender}</span>
+                            <span>{par}</span>
+                            <span>{courseRating.toFixed(1)}</span>
+                            <span>{slopeRating}</span>
+                            <span className="font-bold text-black">{calculated}</span>
+                        </div>
+                    )
+                })}
+            </div>
         </div>
     )
 })

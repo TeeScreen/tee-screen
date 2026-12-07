@@ -1,11 +1,11 @@
 'use client'
 
-import React, { memo, useState } from 'react'
-import { Button } from '@/components/ui/button'
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog'
-import { Card } from '@/components/ui/card'
-import { InfoIcon } from 'lucide-react'
-import type { NoticeItem, ScheduleEntry } from '../types'
+import React, {memo, useState} from 'react'
+import {Button} from '@/components/ui/button'
+import {Dialog, DialogContent, DialogHeader, DialogTitle} from '@/components/ui/dialog'
+import {Card} from '@/components/ui/card'
+import {InfoIcon} from 'lucide-react'
+import type {NoticeItem, ScheduleEntry} from '../types'
 import {nowUnityIsoString, toUnityIsoStringFrom, toUnityIsoStringFromString} from "@/lib/helper";
 
 interface PreviewInfoProps {
@@ -24,9 +24,9 @@ export const PreviewInfo = memo(function PreviewInfo({
     return (
         <>
             {/* Info Button */}
-            <div className="absolute bottom-10 left-0 z-[100] p-1 h-[5%] flex justify-start">
+            <div>
                 <Button variant="outline" onClick={() => setOpen(true)}>
-                    <InfoIcon />
+                    <InfoIcon/>
                 </Button>
             </div>
 
@@ -63,7 +63,8 @@ export const PreviewInfo = memo(function PreviewInfo({
                             <h3 className="font-semibold text-lg mb-2">Schedule Status</h3>
 
                             {scheduleActive ? (
-                                <div className="p-3 rounded bg-green-600/20 border border-green-600 text-green-700 text-sm">
+                                <div
+                                    className="p-3 rounded bg-green-600/20 border border-green-600 text-green-700 text-sm">
                                     <strong>Schedule Active</strong>
                                     <div className="text-xs opacity-80 mt-1">
                                         From {toUnityIsoStringFromString(activeScheduleEntry?.start)} to {toUnityIsoStringFromString(activeScheduleEntry?.end)}

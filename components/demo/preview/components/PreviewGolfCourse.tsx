@@ -1,90 +1,78 @@
 'use client'
 
-import React, {memo} from 'react'
-import {Button} from '@/components/ui/button'
-import {Colour, type TabColor} from "@/components/demo/preview";
-import {RGBA} from "@/components/json/ColorInput";
+import React, { memo } from 'react'
+import { ChevronRight } from 'lucide-react'
 
 interface PreviewGolfCourseProps {
     isGolfClub: boolean
     hideHolesOnScreen: boolean
-    onSelectHole: (hole: number) => void
-    holeColour: Colour
+    holeCount?: number
+    uiColor: string
+    textColor: string
+    font?: string
+    onOpenHoleGuide: () => void
 }
 
-const FRONT_NINE = Array.from({length: 9}, (_, i) => i + 1)
-const BACK_NINE = Array.from({length: 9}, (_, i) => i + 10)
-
 export const PreviewGolfCourse = memo(function PreviewGolfCourse({
-                                                                     isGolfClub,
-                                                                     hideHolesOnScreen,
-                                                                     onSelectHole,
-                                                                     holeColour,
-                                                                 }: PreviewGolfCourseProps) {
+    isGolfClub,
+    hideHolesOnScreen,
+    holeCount = 18,
+    uiColor,
+    textColor,
+    font = '',
+    onOpenHoleGuide,
+}: PreviewGolfCourseProps) {
     if (!isGolfClub || hideHolesOnScreen) {
         return null
     }
 
-    const toCssRgba = (c?: Colour): string | undefined => {
-        // If no colour object, fall back to uiColor
-        if (!c) return
-
-        const {r, g, b, a} = c
-
-        // If the colour is exactly {1,1,1,1}, fall back to uiColor
-        if (r === 1 && g === 1 && b === 1 && a === 1) {
-            return `rgba(${255}, ${255}, ${255}, ${255 / 255})`
-        }
-
-        // Normal RGBA conversion
-        return `rgba(${r}, ${g}, ${b}, ${a / 255})`
-    }
-    function getBrightness(color: { r: number; g: number; b: number }) {
-        if(color.r==1 && color.g==1 && color.b==1)return 1;
-        return (color.r + color.g + color.b) / (3 * 255)
-    }
-
-    const brightness = getBrightness(holeColour)
-
-    const hex = toCssRgba(holeColour);
-    const textColorClass = brightness < 0.5 ? "text-neutral-100" : "text-neutral-900"
-
+    const displayMax = holeCount > 0 ? holeCount : 18
+    const isDarkBg = textColor === 'text-white'
 
     return (
-        <div className="absolute top-[52.5%] w-full px-4 z-20 flex flex-col gap-3 items-center">
-            <div className="flex flex-col gap-[1vh]">
+        <button
+            type="button"
+            onClick={onOpenHoleGuide}
+            style={{ backgroundColor: uiColor }}
+            className={`
+                absolute top-[11.5%] left-[1.8vh] z-20
+                w-[45%] h-[4.8vh] px-[1.2vh]
+                ${textColor} hover:brightness-95 active:scale-[0.98] transition
+                rounded-[1vh] shadow-md
+                flex items-center gap-[1vh] text-left cursor-pointer
+            `}
+        >
+            {/* Golf hole & flag icon */}
+            <svg
+                viewBox="0 0 40 36"
+                className="w-[3.2vh] h-[2.9vh] shrink-0"
+                fill="none"
+                xmlns="http://www.w3.org/2000/svg"
+                aria-hidden="true"
+            >
+                <ellipse cx="18" cy="27" rx="14" ry="6.5" fill="currentColor" />
+                <ellipse
+                    cx="18"
+                    cy="27"
+                    rx="3.2"
+                    ry="1.5"
+                    fill={isDarkBg ? 'black' : 'white'}
+                    fillOpacity={isDarkBg ? 0.35 : 0.45}
+                />
+                <rect x="16.5" y="4" width="3" height="23" rx="1" fill="currentColor" />
+                <path d="M19.5 4.5L34 10L19.5 15.5V4.5Z" fill="currentColor" />
+            </svg>
 
-                {/* FRONT 1–9 */}
-                <div className="grid grid-cols-9 gap-[2vh]">
-                    {FRONT_NINE.map((hole) => (
-                        <Button
-                            key={hole}
-                            className={`h-[3vh] w-[3vh] rounded-full border border-black
-                                ${textColorClass} text-[1.5vh] font-semibold p-0 flex items-center justify-center`}
-                            style={{backgroundColor: hex}}
-                            onClick={() => onSelectHole(hole)}
-                        >
-                            {hole}
-                        </Button>
-                    ))}
-                </div>
-
-                {/* BACK 10–18 */}
-                <div className="grid grid-cols-9 gap-[2vh]">
-                    {BACK_NINE.map((hole) => (
-                        <Button
-                            key={hole}
-                            className={`h-[3vh] w-[3vh] rounded-full border border-black
-                                ${textColorClass}  text-[1.5vh] font-semibold p-0 flex items-center justify-center`}
-                            style={{backgroundColor: hex}}
-                            onClick={() => onSelectHole(hole)}
-                        >
-                            {hole}
-                        </Button>
-                    ))}
-                </div>
-
+            <div className="flex flex-col justify-center min-w-0 flex-1">
+                <span className={`${font} text-[1.55vh] font-bold leading-tight truncate`}>
+                    Hole Guide
+                </span>
+                <span className={`${font} text-[0.95vh] font-normal opacity-80 leading-tight truncate`}>
+                    Holes 1 - {displayMax}
+                </span>
             </div>
-        </div>
+
+            <ChevronRight className="w-[1.8vh] h-[1.8vh] shrink-0" />
+        </button>
     )
 })

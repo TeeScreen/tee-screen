@@ -89,7 +89,7 @@ export const PreviewTabs = memo(function PreviewTabs({
     }
 
     return (
-        <div className="relative w-full px-2 z-30 -mt-[2%]">
+        <div className="relative w-full px-2 z-30">
             <div className="flex justify-center gap-2 w-full">
                 {tabs.map((tab, i) => {
                     if (!tab.active) return null

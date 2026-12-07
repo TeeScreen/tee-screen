@@ -56,9 +56,11 @@ export function usePreviewData() {
         setTabIconsToFill: false,
         isFootballClub: false,
         isGolfClub: false,
+        hasCheckInFunctionality: false,
         hideHolesOnScreen: false,
         hideMatchCentre: false,
         replaceNews: false,
+        golfGeniusAPI: false,
         footballNews: "https://www.teescreen.co.uk/",
     })
 
@@ -104,9 +106,11 @@ export function usePreviewData() {
             setTabIconsToFill: data?.setTabIconsToFill ?? false,
             isFootballClub: data?.isFootballClub ?? false,
             isGolfClub: data?.isGolfClub ?? false,
+            hasCheckInFunctionality: data?.hasCheckInFunctionality ?? false,
             hideHolesOnScreen: data?.hideHolesOnScreen ?? false,
             hideMatchCentre: data?.hideMatchCentre ?? false,
             replaceNews: data?.replaceNews ?? false,
+            golfGeniusAPI: Boolean(data?.golfgenius_api_key?.trim()),
             footballNews: data?.twitterURL ?? "https://www.teescreen.co.uk/",
         })
 
@@ -135,7 +139,7 @@ export function usePreviewData() {
          setCourseData(parsedCourses);**/
 
 
-        const parsedCourses: string[] = Object.entries(data.golfCoursesData).map(
+        const parsedCourses: string[] = Object.entries(data?.golfCoursesData ?? {}).map(
             ([courseName]: [string, any]) => courseName
         );
 
@@ -768,7 +772,7 @@ export function usePreviewData() {
 
         if (selectedCourse === "" || !data) return
 
-        const parsedCourses: string[] = Object.entries(data.golfCoursesData).map(
+        const parsedCourses: string[] = Object.entries(data?.golfCoursesData ?? {}).map(
             ([courseName]: [string, any]) => courseName
         );
 
@@ -841,6 +845,7 @@ export function usePreviewData() {
         teeData,
         handicapData,
         courseColour,
-        courses
+        courses,
+        selectedCourse,
     }
 }
