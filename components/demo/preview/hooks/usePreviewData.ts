@@ -62,6 +62,8 @@ export function usePreviewData() {
         replaceNews: false,
         golfGeniusAPI: false,
         footballNews: "https://www.teescreen.co.uk/",
+        hideHandicapOnScreen: false,
+        handicapLoginURL: "",
     })
 
     const [courseData, setCourseData] = useState<CourseData[]>()
@@ -81,8 +83,10 @@ export function usePreviewData() {
     const [notices, setNotices] = useState<NoticeItem[]>([])
 
     const {version, dirty} = useDirtyState()
-    const {preview, screensaver, setScreensaver,
-        draftJson, selectedCourse, setSelectedCourse} = usePreviewState()
+    const {
+        preview, screensaver, setScreensaver,
+        draftJson, selectedCourse, setSelectedCourse
+    } = usePreviewState()
 
     const updateOtherFields = useCallback((data: any) => {
         if (!data) return
@@ -112,6 +116,8 @@ export function usePreviewData() {
             replaceNews: data?.replaceNews ?? false,
             golfGeniusAPI: Boolean(data?.golfgenius_api_key?.trim()),
             footballNews: data?.twitterURL ?? "https://www.teescreen.co.uk/",
+            hideHandicapOnScreen: data?.hideHandicapOnScreen ?? false,
+            handicapLoginURL: data?.handicapLoginURL ?? "",
         })
 
         setTeeData({
@@ -768,7 +774,7 @@ export function usePreviewData() {
     // Screensaver setup
     useEffect(() => {
 
-        const data  = userInfo?.screenJson;
+        const data = userInfo?.screenJson;
 
         if (selectedCourse === "" || !data) return
 

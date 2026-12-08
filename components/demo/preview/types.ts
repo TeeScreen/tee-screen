@@ -166,4 +166,7 @@ export interface PreviewUiConfig {
     replaceNews: boolean;
     golfGeniusAPI: boolean;
     footballNews: string;
+    hideHandicapOnScreen: boolean;
+    handicapLoginURL: string;
+
 }

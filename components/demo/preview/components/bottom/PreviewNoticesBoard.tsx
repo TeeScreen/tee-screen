@@ -1,8 +1,8 @@
 'use client'
 
-import React, { memo } from 'react'
-import { Button } from '@/components/ui/button'
-import type { NoticeItem, OverlayContent } from '../../types'
+import React, {memo} from 'react'
+import {Button} from '@/components/ui/button'
+import type {NoticeItem, OverlayContent} from '../../types'
 
 interface PreviewNoticesBoardProps {
     notices: NoticeItem[]
@@ -11,10 +11,10 @@ interface PreviewNoticesBoardProps {
 }
 
 const PreviewNoticesBoard = memo(function PreviewNoticesBoard({
-    notices,
-    font,
-    onOpenOverlay,
-}: PreviewNoticesBoardProps) {
+                                                                  notices,
+                                                                  font,
+                                                                  onOpenOverlay,
+                                                              }: PreviewNoticesBoardProps) {
     function getBrightness(color: { r: number; g: number; b: number }) {
         return (color.r + color.g + color.b) / (3 * 255)
     }
@@ -24,8 +24,8 @@ const PreviewNoticesBoard = memo(function PreviewNoticesBoard({
             {notices.map((notice, i) => {
                 if (!notice.active) return null
 
-                const { r = 0, g = 0, b = 0 } = notice.color ?? {}
-                const brightness = getBrightness({ r, g, b })
+                const {r = 0, g = 0, b = 0} = notice.color ?? {}
+                const brightness = getBrightness({r, g, b})
                 const textColorClass = brightness < 0.5 ? "text-neutral-100" : "text-neutral-900"
 
                 return (
@@ -38,19 +38,19 @@ const PreviewNoticesBoard = memo(function PreviewNoticesBoard({
                         onClick={() => {
                             if (notice.interactive) {
                                 if (notice.urlActive && notice.url) {
-                                    onOpenOverlay({ type: "url", src: notice.url })
+                                    onOpenOverlay({type: "url", src: notice.url})
                                 } else if (notice.image) {
                                     if (notice.image.endsWith(".pdf")) {
-                                        onOpenOverlay({ type: "pdf", src: notice.image })
+                                        onOpenOverlay({type: "pdf", src: notice.image})
                                     } else {
-                                        onOpenOverlay({ type: "image", src: notice.image })
+                                        onOpenOverlay({type: "image", src: notice.image})
                                     }
                                 }
                             }
                         }}
                     >
             <span
-                className={`${font} ${textColorClass} text-[3vh] uppercase font-semibold text-center w-[85%] whitespace-normal break-words leading-[3vh]`}
+                className={`${font} ${textColorClass} text-[3vh] font-semibold text-center w-[85%] whitespace-normal break-words leading-[3vh]`}
             >
                 {notice.text}
             </span>

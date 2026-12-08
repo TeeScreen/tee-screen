@@ -1,19 +1,19 @@
 "use client";
 
-import React, { useState, useRef, useEffect } from "react";
-import { useForm } from "react-hook-form";
+import React, {useState, useRef, useEffect} from "react";
+import {useForm} from "react-hook-form";
 import {
     Accordion,
     AccordionItem,
     AccordionTrigger,
     AccordionContent,
 } from "@/components/ui/accordion";
-import { Button } from "@/components/ui/button";
+import {Button} from "@/components/ui/button";
 import {Loader2, Pencil, Trash2} from "lucide-react";
 
 import HolesEditorWrapper from "../golf/HolesEditorWrapper";
 import HandicapEditor from "@/components/json/HandicapEditor";
-import { useDirtyState } from "@/stores/user-store";
+import {useDirtyState} from "@/stores/user-store";
 
 import {
     Dialog,
@@ -38,7 +38,7 @@ export function GolfCoursesEditor({
     const saveTimer = useRef<NodeJS.Timeout | null>(null);
     const isEditingRef = useRef(false);
 
-    const { setDirty } = useDirtyState();
+    const {setDirty} = useDirtyState();
     const [isSaving, setIsSaving] = useState(false);
 
     const form = useForm({
@@ -49,7 +49,7 @@ export function GolfCoursesEditor({
     // COURSE NAME DIALOG STATE
     // -----------------------------
     const [courseDialogOpen, setCourseDialogOpen] = useState(false);
-    const [courseDialogMode, setCourseDialogMode] = useState<"add" | "rename" | "delete" >("add");
+    const [courseDialogMode, setCourseDialogMode] = useState<"add" | "rename" | "delete">("add");
     const [courseNameInput, setCourseNameInput] = useState("");
     const [courseNameOriginal, setCourseNameOriginal] = useState<string | null>(null);
 
@@ -168,12 +168,12 @@ export function GolfCoursesEditor({
         const updated = structuredClone(localJson);
 
         updated.golfCoursesData[name] = {
-            holesData: Array.from({ length: 18 }).map((_, i) => ({
+            holesData: Array.from({length: 18}).map((_, i) => ({
                 holeNumber: i + 1,
-                holePointLatLong: { x: 0, y: 0 },
-                whiteTeePointLatLong: { x: 0, y: 0 },
-                redTeePointLatLong: { x: 0, y: 0 },
-                yellowTeePointLatLong: { x: 0, y: 0 },
+                holePointLatLong: {x: 0, y: 0},
+                whiteTeePointLatLong: {x: 0, y: 0},
+                redTeePointLatLong: {x: 0, y: 0},
+                yellowTeePointLatLong: {x: 0, y: 0},
                 yardsToHole: 0,
                 redYardsToHole: 0,
                 yellowYardsToHole: 0,
@@ -256,8 +256,8 @@ export function GolfCoursesEditor({
                                             }
                                         }}
                                         className="h-6 w-6 flex items-center justify-center rounded-md opacity-70 hover:opacity-100 hover:bg-accent cursor-pointer"
-                                                                        >
-                                        <Pencil className="h-4 w-4" />
+                                    >
+                                        <Pencil className="h-4 w-4"/>
                                     </span>
 
                                     <span
@@ -275,25 +275,25 @@ export function GolfCoursesEditor({
                                         }}
                                         className="h-6 w-6 flex items-center justify-center rounded-md opacity-70 hover:opacity-100 hover:bg-accent cursor-pointer"
                                     >
-                                        <Trash2 className="h-4 w-4" />
+                                        <Trash2 className="h-4 w-4"/>
                                     </span>
 
                                 </div>
 
                                 {isSaving && (
-                                    <Loader2 className="h-4 w-4 animate-spin text-muted-foreground" />
+                                    <Loader2 className="h-4 w-4 animate-spin text-muted-foreground"/>
                                 )}
                             </AccordionTrigger>
 
                             <AccordionContent className="space-y-6">
 
-                                <JsonFieldEditor
+                                {/* <JsonFieldEditor
                                     json={localJson}
                                     paths={[
                                         { path: `golfCoursesData.${courseName}.courseColour`, label: "Course Hole Colour", type: "color", tag: "course settings" },
                                     ]}
                                     action={updateScreenJson}
-                                />
+                                />*/}
 
 
                                 <HolesEditorWrapper

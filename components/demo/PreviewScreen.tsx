@@ -237,46 +237,57 @@ export default function PreviewScreen() {
                                             </Button>
                                         )}
 
-                                        <Button
-                                            type="button"
-                                            style={{backgroundColor: uiConfig.uiColor}}
-                                            onClick={() =>
-                                                handleOpenOverlay({
-                                                    type: 'handicap',
-                                                    src: '',
-                                                    handicapData,
-                                                    courseName: selectedCourse,
-                                                })
-                                            }
-                                            className={`
+                                        {!uiConfig.hideHandicapOnScreen && (
+                                            <Button
+                                                type="button"
+                                                style={{backgroundColor: uiConfig.uiColor}}
+                                                onClick={() => {
+                                                    if (uiConfig.handicapLoginURL.length > 0) {
+                                                        handleOpenOverlay({
+                                                            type: 'url',
+                                                            src: uiConfig.handicapLoginURL,
+                                                            handicapData,
+                                                            courseName: selectedCourse,
+                                                        })
+                                                    } else {
+                                                        handleOpenOverlay({
+                                                            type: 'handicap',
+                                                            src: '',
+                                                            handicapData,
+                                                            courseName: selectedCourse,
+                                                        })
+                                                    }
+                                                }}
+                                                className={`
                     flex-1 h-[5.2vh] px-[1.4vh]
                     rounded-[1vh]
                     hover:brightness-95
                     ${uiConfig.textColor} shadow-md border-0
                     flex items-center justify-between
                 `}
-                                        >
-                                            <div className="relative h-[3.6vh] w-[3.6vh] shrink-0">
-                                                <Image
-                                                    src="/assets/images/handicap.png"
-                                                    alt="Handicap icon"
-                                                    fill
-                                                    className={`object-contain`}
-                                                />
-                                            </div>
+                                            >
+                                                <div className="relative h-[3.6vh] w-[3.6vh] shrink-0">
+                                                    <Image
+                                                        src="/assets/images/handicap.png"
+                                                        alt="Handicap icon"
+                                                        fill
+                                                        className={`object-contain`}
+                                                    />
+                                                </div>
 
-                                            <div
-                                                className="flex flex-col items-start justify-center leading-tight flex-1">
+                                                <div
+                                                    className="flex flex-col items-start justify-center leading-tight flex-1">
                     <span className={`${uiConfig.font} text-[1.65vh] font-bold`}>
                         Handicap
                     </span>
-                                                <span className={`${uiConfig.font} text-[1.05vh] opacity-80`}>
+                                                    <span className={`${uiConfig.font} text-[1.05vh] opacity-80`}>
                         Your shots today
                     </span>
-                                            </div>
+                                                </div>
 
-                                            <ChevronRight className="w-[1.8vh] h-[1.8vh] shrink-0"/>
-                                        </Button>
+                                                <ChevronRight className="w-[1.8vh] h-[1.8vh] shrink-0"/>
+                                            </Button>
+                                        )}
 
                                     </div>
                                 </div>)}
