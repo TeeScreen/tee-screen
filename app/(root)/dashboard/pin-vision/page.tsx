@@ -1,6 +1,6 @@
 // app/sso-dev/page.tsx
 import jwt from "jsonwebtoken";
-import { redirect } from "next/navigation";
+import {redirect} from "next/navigation";
 import PinVisionMap from "@/components/golf/PinVisionTest";
 
 const SSO_SECRET = process.env.PV_SSO_SECRET!;
@@ -17,25 +17,25 @@ export default function SSODEVPage() {
         }
 
         const token = jwt.sign(
-        {
-            //club_id: '2283',
-               // email: 'arthur@teescreen.co.uk',
-            given_name: 'Arthur',
-            family_name: 'Johnson',
-        },
-        SSO_SECRET,
-            { algorithm: 'HS256', expiresIn: '5m' }
-    );
+            {
+                club_id: clubId,
+                email: 'arthur@teescreen.co.uk',
+                given_name: 'Arthur',
+                family_name: 'Johnson',
+            },
+            SSO_SECRET,
+            {algorithm: 'HS256', expiresIn: '5m'}
+        );
 
         // Exchange token with partner API
-        const exchange = await fetch("https://partner.pinvision.app/v1/auth/sso", {
+        const exchange = await fetch("https://partner-dev.pinvision.app/v1/auth/sso", {
             method: "POST",
             headers: {
                 accept: "application/json",
                 "content-type": "application/json",
                 "x-partner-key": PARTNER_KEY,
             },
-            body: JSON.stringify({ token }),
+            body: JSON.stringify({token}),
         });
 
         console.log(exchange);
@@ -45,17 +45,16 @@ export default function SSODEVPage() {
             throw new Error(`SSO exchange failed: ${exchange.status}`);
         }
 
-        const { apikey } = await exchange.json();
-
+        const {apikey} = await exchange.json();
         // Redirect user to PinVision login
-        redirect(`https://pinvision.app/login/sso?apikey=${apikey}`);
+        redirect(`https://partner-dev.pinvision.app/login/sso?apikey=${apikey}`);
     }
 
     return (
-        <div style={{ padding: 40, fontFamily: "sans-serif" }}>
+        <div style={{padding: 40, fontFamily: "sans-serif"}}>
             <h1>PinVision SSO Dev Page</h1>
 
-            <form action={runSSO} style={{ marginTop: 20 }}>
+            <form action={runSSO} style={{marginTop: 20}}>
                 <label>
                     Club ID:
                     <input
