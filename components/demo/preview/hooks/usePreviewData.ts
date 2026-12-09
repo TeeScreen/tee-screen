@@ -56,10 +56,14 @@ export function usePreviewData() {
         setTabIconsToFill: false,
         isFootballClub: false,
         isGolfClub: false,
+        hasCheckInFunctionality: false,
         hideHolesOnScreen: false,
         hideMatchCentre: false,
         replaceNews: false,
+        golfGeniusAPI: false,
         footballNews: "https://www.teescreen.co.uk/",
+        hideHandicapOnScreen: false,
+        handicapLoginURL: "",
     })
 
     const [courseData, setCourseData] = useState<CourseData[]>()
@@ -79,8 +83,10 @@ export function usePreviewData() {
     const [notices, setNotices] = useState<NoticeItem[]>([])
 
     const {version, dirty} = useDirtyState()
-    const {preview, screensaver, setScreensaver,
-        draftJson, selectedCourse, setSelectedCourse} = usePreviewState()
+    const {
+        preview, screensaver, setScreensaver,
+        draftJson, selectedCourse, setSelectedCourse
+    } = usePreviewState()
 
     const updateOtherFields = useCallback((data: any) => {
         if (!data) return
@@ -104,10 +110,14 @@ export function usePreviewData() {
             setTabIconsToFill: data?.setTabIconsToFill ?? false,
             isFootballClub: data?.isFootballClub ?? false,
             isGolfClub: data?.isGolfClub ?? false,
+            hasCheckInFunctionality: data?.hasCheckInFunctionality ?? false,
             hideHolesOnScreen: data?.hideHolesOnScreen ?? false,
             hideMatchCentre: data?.hideMatchCentre ?? false,
             replaceNews: data?.replaceNews ?? false,
+            golfGeniusAPI: Boolean(data?.golfgenius_api_key?.trim()),
             footballNews: data?.twitterURL ?? "https://www.teescreen.co.uk/",
+            hideHandicapOnScreen: data?.hideHandicapOnScreen ?? false,
+            handicapLoginURL: data?.handicapLoginURL ?? "",
         })
 
         setTeeData({
@@ -135,7 +145,7 @@ export function usePreviewData() {
          setCourseData(parsedCourses);**/
 
 
-        const parsedCourses: string[] = Object.entries(data.golfCoursesData).map(
+        const parsedCourses: string[] = Object.entries(data?.golfCoursesData ?? {}).map(
             ([courseName]: [string, any]) => courseName
         );
 
@@ -764,11 +774,11 @@ export function usePreviewData() {
     // Screensaver setup
     useEffect(() => {
 
-        const data  = userInfo?.screenJson;
+        const data = userInfo?.screenJson;
 
         if (selectedCourse === "" || !data) return
 
-        const parsedCourses: string[] = Object.entries(data.golfCoursesData).map(
+        const parsedCourses: string[] = Object.entries(data?.golfCoursesData ?? {}).map(
             ([courseName]: [string, any]) => courseName
         );
 
@@ -841,6 +851,7 @@ export function usePreviewData() {
         teeData,
         handicapData,
         courseColour,
-        courses
+        courses,
+        selectedCourse,
     }
 }

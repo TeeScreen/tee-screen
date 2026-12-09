@@ -5,6 +5,8 @@ import Image from 'next/image'
 import type {OverlayContent} from '../types'
 import dynamic from "next/dynamic";
 import {PreviewHandicapCalculator} from "@/components/demo/preview/components/PreviewHandicap";
+import {PreviewHoleGuide} from "@/components/demo/preview/components/PreviewHoleGuide";
+import {PreviewCheckIn} from "@/components/demo/preview/components/PreviewCheckIn";
 
 const PreviewGolfMap = dynamic(() => import("./PreviewGolfMap"), {
     ssr: false,
@@ -13,14 +15,22 @@ const PreviewGolfMap = dynamic(() => import("./PreviewGolfMap"), {
 
 interface PreviewOverlayModalProps {
     overlayContent: OverlayContent | null
+    uiColor?: string
+    textColor?: string
     onClose: () => void
     onClearScreensaver: () => void
+    onSelectHole?: (holeNumber: number) => void
+    onBackToGuide?: () => void
 }
 
 export const PreviewOverlayModal = memo(function PreviewOverlayModal({
                                                                          overlayContent,
+                                                                         uiColor,
+                                                                         textColor,
                                                                          onClose,
                                                                          onClearScreensaver,
+                                                                         onSelectHole,
+                                                                         onBackToGuide,
                                                                      }: PreviewOverlayModalProps) {
     if (!overlayContent) return null
 
@@ -213,14 +223,35 @@ export const PreviewOverlayModal = memo(function PreviewOverlayModal({
                 </div>
             )
 
+        case 'holeGuide':
+            if (overlayContent.holes) {
+                return (
+                    <div
+                        className="absolute top-[10%] bottom-0 left-0 right-0 z-50 bg-black/55 flex flex-col justify-end"
+                        onClick={onClose}
+                    >
+                        <PreviewHoleGuide
+                            holes={overlayContent.holes}
+                            onSelectHole={(holeNumber) => onSelectHole?.(holeNumber)}
+                            onClose={onClose}
+                        />
+                    </div>
+                )
+            }
+            break;
+
         case 'golfHole':
             if (overlayContent.hole && overlayContent.tees) {
                 return (
-                    <div className="absolute h-full top-0 bottom-0 left-0 right-0 z-50 ">
+                    <div className="absolute top-[10%] bottom-0 left-0 right-0 z-50">
                         <PreviewGolfMap
-                            golfHole={overlayContent?.hole}
-                            teeData={overlayContent?.tees}
+                            key={overlayContent.hole.holeNumber}
+                            golfHole={overlayContent.hole}
+                            teeData={overlayContent.tees}
+                            uiColor={uiColor}
+                            textColor={textColor}
                             onClose={onClose}
+                            onBackToGuide={onBackToGuide}
                         />
                     </div>
                 )
@@ -231,15 +262,35 @@ export const PreviewOverlayModal = memo(function PreviewOverlayModal({
             if (overlayContent.handicapData) {
                 return (
                     <div
-                        className="absolute top-[10%] bottom-[25%] left-0 right-0 z-50 flex items-center justify-center">
+                        className="absolute top-[10%] bottom-[25%] left-0 right-0 z-50 bg-black/50 flex items-center justify-center p-[2vh]"
+                        onClick={onClose}
+                    >
                         <PreviewHandicapCalculator
                             handicapData={overlayContent.handicapData}
+                            courseName={overlayContent.courseName}
+                            uiColor={uiColor}
+                            textColor={textColor}
                             onClose={onClose}
                         />
                     </div>
                 )
             }
             break;
+
+        case 'checkIn':
+            return (
+                <div
+                    className="absolute top-[10%] bottom-[25%] left-0 right-0 z-50 bg-black/50 flex items-center justify-center p-[2vh]"
+                    onClick={onClose}
+                >
+                    <PreviewCheckIn
+                        clubName={overlayContent.clubName}
+                        uiColor={uiColor}
+                        textColor={textColor}
+                        onClose={onClose}
+                    />
+                </div>
+            )
 
 
         default:
