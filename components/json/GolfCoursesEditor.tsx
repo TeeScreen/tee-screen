@@ -50,7 +50,8 @@ export function GolfCoursesEditor({
     // -----------------------------
     const [courseDialogOpen, setCourseDialogOpen] = useState(false);
     const [courseDialogMode, setCourseDialogMode] = useState<"add" | "rename" | "delete">("add");
-    const [courseNameInput, setCourseNameInput] = useState("");
+    const [courseNameInput, setCourseNameInput] = useState("")
+    const [fullCourse, setFullCourse] = useState(true);
     const [courseNameOriginal, setCourseNameOriginal] = useState<string | null>(null);
 
     function openAddCourseDialog() {
@@ -164,11 +165,12 @@ export function GolfCoursesEditor({
     // -----------------------------
     // ADD COURSE
     // -----------------------------
-    function addCourse(name: string) {
+    function addCourse(name: string, _fullCourse: boolean) {
         const updated = structuredClone(localJson);
 
+        const length = _fullCourse ? 18 : 9;
         updated.golfCoursesData[name] = {
-            holesData: Array.from({length: 18}).map((_, i) => ({
+            holesData: Array.from({length: length}).map((_, i) => ({
                 holeNumber: i + 1,
                 holePointLatLong: {x: 0, y: 0},
                 whiteTeePointLatLong: {x: 0, y: 0},
@@ -346,7 +348,7 @@ export function GolfCoursesEditor({
                             {courseDialogMode === "delete" && "Delete Course"}
                         </DialogTitle>
                         <DialogDescription>
-                            Confirm the course name to delete below.
+                            Confirm the course name below.
                         </DialogDescription>
                     </DialogHeader>
 
@@ -356,6 +358,25 @@ export function GolfCoursesEditor({
                         onChange={(e) => setCourseNameInput(e.target.value)}
                         placeholder="Course name"
                     />
+
+                    {courseDialogMode === "add" && (
+                        <div className="flex items-center gap-3 mt-4">
+                            <label className="font-medium">
+                                <p className="font-medium">
+                                    Course Length: {fullCourse ? "18 Hole Course" : "9 Hole Course"}
+                                </p>
+                                <p className="text-sm text-muted-foreground">
+                                    Toggle whether this course has 18 holes or 9 holes.
+                                </p>
+                            </label>
+                            <input
+                                type="checkbox"
+                                checked={fullCourse}
+                                onChange={(e) => setFullCourse(e.target.checked)}
+                                className="h-5 w-5 accent-primary"
+                            />
+                        </div>
+                    )}
 
                     <div className="flex justify-end gap-2 mt-4">
                         <Button
@@ -368,7 +389,7 @@ export function GolfCoursesEditor({
                         <Button
                             onClick={() => {
                                 if (courseDialogMode === "add") {
-                                    addCourse(courseNameInput);
+                                    addCourse(courseNameInput, fullCourse);
                                 } else if (courseDialogMode === "rename" && courseNameOriginal) {
                                     renameCourse(courseNameOriginal, courseNameInput);
                                 } else if (courseDialogMode === "delete" && courseNameOriginal) {
