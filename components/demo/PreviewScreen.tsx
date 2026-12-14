@@ -139,7 +139,7 @@ export default function PreviewScreen() {
                         />
 
                         {/* Top-right Check In Page Button */}
-                        {uiConfig.hasCheckInFunctionality && (
+                        {uiConfig.hasCheckInFunctionality && !uiConfig.hideCheckInOnScreen && (
                             <button
                                 type="button"
                                 style={{backgroundColor: uiConfig.uiColor}}

@@ -168,5 +168,6 @@ export interface PreviewUiConfig {
     footballNews: string;
     hideHandicapOnScreen: boolean;
     handicapLoginURL: string;
+    hideCheckInOnScreen: boolean;
 
 }

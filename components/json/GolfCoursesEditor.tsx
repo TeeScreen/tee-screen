@@ -294,7 +294,7 @@ export function GolfCoursesEditor({
                                     paths={[
                                         {
                                             path: `golfCoursesData.${courseName}.overrideDefaultColours`,
-                                            label: "Override General Colours",
+                                            label: "Override Default Tee Colours",
                                             type: "bool",
                                             tag: "course settings"
                                         },

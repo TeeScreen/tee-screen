@@ -35,9 +35,9 @@ export default function HoleYardageEditor({
     // Dynamic labels using global tee settings
     const LABELS: Record<(typeof yardageKeys)[number], string> = {
         yardsToHole: "Hole Yardage",
-        whiteYardsToHole: `${teeSettings.whiteTeeLabel} Yardage`,
-        yellowYardsToHole: `${teeSettings.yellowTeeLabel} Yardage`,
-        redYardsToHole: `${teeSettings.redTeeLabel} Yardage`,
+        whiteYardsToHole: `Back Tee Yardage`,
+        yellowYardsToHole: `Middle Tee Yardage`,
+        redYardsToHole: `Front Tee Yardage`,
     };
 
     return (

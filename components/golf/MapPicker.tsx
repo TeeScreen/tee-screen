@@ -10,8 +10,8 @@ import {
 } from "react-leaflet";
 import "leaflet/dist/leaflet.css";
 import L from "leaflet";
-import { Button } from "@/components/ui/button";
-import { RotateCcw, Info, Globe, Map as MapIcon } from "lucide-react";
+import {Button} from "@/components/ui/button";
+import {RotateCcw, Info, Globe, Map as MapIcon} from "lucide-react";
 import {
     Dialog,
     DialogContent,
@@ -29,7 +29,7 @@ type MarkerKey =
 type LatLon = { lat: number; lon: number };
 type RGBA = { r: number; g: number; b: number; a: number };
 
-function ZoomWatcher({ onZoom }: { onZoom: (z: number) => void }) {
+function ZoomWatcher({onZoom}: { onZoom: (z: number) => void }) {
     useMapEvents({
         zoom(e) {
             onZoom(e.target.getZoom());
@@ -49,12 +49,12 @@ function useMapPickerShortcuts(
         const handler = (e: KeyboardEvent) => {
             if (!cursor) return;
 
-            const { lat, lon } = cursor;
+            const {lat, lon} = cursor;
 
             switch (e.key.toLowerCase()) {
                 case "1":
                     actions.placeOne("holePointLatLong", lat, lon);
-                    console.log("fire in the hole " , lat, " " , lon);
+                    console.log("fire in the hole ", lat, " ", lon);
                     break;
                 case "4":
                     actions.placeOne("whiteTeePointLatLong", lat, lon);
@@ -185,16 +185,16 @@ export default function MapPicker({
         const latlng = e.target.getLatLng();
         setPositions((prev) => ({
             ...prev,
-            [key]: { lat: latlng.lat, lon: latlng.lng },
+            [key]: {lat: latlng.lat, lon: latlng.lng},
         }));
     };
 
     const resetAll = () => {
         setPositions({
-            holePointLatLong: { ...clubLocation },
-            whiteTeePointLatLong: { ...clubLocation },
-            yellowTeePointLatLong: { ...clubLocation },
-            redTeePointLatLong: { ...clubLocation },
+            holePointLatLong: {...clubLocation},
+            whiteTeePointLatLong: {...clubLocation},
+            yellowTeePointLatLong: {...clubLocation},
+            redTeePointLatLong: {...clubLocation},
         });
     };
 
@@ -235,10 +235,10 @@ export default function MapPicker({
 
     const placeAll = () => {
         setPositions({
-            holePointLatLong: { lat: contextMenu.lat, lon: contextMenu.lon },
-            whiteTeePointLatLong: { lat: contextMenu.lat, lon: contextMenu.lon },
-            yellowTeePointLatLong: { lat: contextMenu.lat, lon: contextMenu.lon },
-            redTeePointLatLong: { lat: contextMenu.lat, lon: contextMenu.lon },
+            holePointLatLong: {lat: contextMenu.lat, lon: contextMenu.lon},
+            whiteTeePointLatLong: {lat: contextMenu.lat, lon: contextMenu.lon},
+            yellowTeePointLatLong: {lat: contextMenu.lat, lon: contextMenu.lon},
+            redTeePointLatLong: {lat: contextMenu.lat, lon: contextMenu.lon},
         });
         closeMenu();
     };
@@ -250,26 +250,27 @@ export default function MapPicker({
     ) => {
         setPositions(prev => ({
             ...prev,
-            [key]: { lat: lat, lon: lon },
+            [key]: {lat: lat, lon: lon},
         }));
         closeMenu();
     };
 
     const closeMenu = () =>
-        setContextMenu(prev => ({ ...prev, open: false }));
+        setContextMenu(prev => ({...prev, open: false}));
 
 
-    function CursorTracker({ setCursor }: {
+    function CursorTracker({setCursor}: {
         setCursor: (pos: { lat: number; lon: number }) => void;
     }) {
         useMapEvents({
             mousemove(e) {
-                setCursor({ lat: e.latlng.lat, lon: e.latlng.lng });
+                setCursor({lat: e.latlng.lat, lon: e.latlng.lng});
             },
         });
         return null;
     }
-    useMapPickerShortcuts(cursor, { placeOne, placeAll });
+
+    useMapPickerShortcuts(cursor, {placeOne, placeAll});
 
     const satelliteTiles =
         "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}";
@@ -295,9 +296,9 @@ export default function MapPicker({
                     }
                 >
                     {mapType === "satellite" ? (
-                        <MapIcon className="h-4 w-4" />
+                        <MapIcon className="h-4 w-4"/>
                     ) : (
-                        <Globe className="h-4 w-4" />
+                        <Globe className="h-4 w-4"/>
                     )}
                 </Button>
 
@@ -308,7 +309,7 @@ export default function MapPicker({
                     className="rounded-full shadow"
                     onClick={() => setInfoOpen(true)}
                 >
-                    <Info className="h-4 w-4" />
+                    <Info className="h-4 w-4"/>
                 </Button>
             </div>
 
@@ -335,36 +336,37 @@ export default function MapPicker({
                     className="shadow"
                     onClick={resetAll}
                 >
-                    <RotateCcw className="w-4 h-4 mr-2" />
+                    <RotateCcw className="w-4 h-4 mr-2"/>
                     Reset All to Club Location
                 </Button>
             </div>
 
             {/* Legend overlay */}
-            <div className="absolute bottom-3 left-3 z-[1000] shadow-md rounded-md px-3 py-2 bg-muted text-xs space-y-1">
+            <div
+                className="absolute bottom-3 left-3 z-[1000] shadow-md rounded-md px-3 py-2 bg-muted text-xs space-y-1">
                 <p className="font-semibold text-[11px] tracking-tight">Legend</p>
 
                 <div className="flex items-center gap-2">
-                    <div className="w-3 h-3 bg-[#00c853] rotate-45 border border-white" />
+                    <div className="w-3 h-3 bg-[#00c853] rotate-45 border border-white"/>
                     <span>Hole {holeNumber} Center</span>
                 </div>
 
                 <div className="flex items-center gap-2">
                     <span className="inline-block w-3 h-3 rounded-full"
-                          style={{ backgroundColor: rgbaToHex(teeColours.whiteTeePointLatLong) }}/>
-                    <span>{teeLabels.whiteTeePointLatLong} Tee ({holeNumber})</span>
+                          style={{backgroundColor: rgbaToHex(teeColours.whiteTeePointLatLong)}}/>
+                    <span>Back Tee ({holeNumber})</span>
                 </div>
 
                 <div className="flex items-center gap-2">
                     <span className="inline-block w-3 h-3 rounded-full"
-                          style={{ backgroundColor: rgbaToHex(teeColours.yellowTeePointLatLong) }}/>
-                    <span>{teeLabels.yellowTeePointLatLong} Tee ({holeNumber})</span>
+                          style={{backgroundColor: rgbaToHex(teeColours.yellowTeePointLatLong)}}/>
+                    <span>Middle Tee ({holeNumber})</span>
                 </div>
 
                 <div className="flex items-center gap-2">
                     <span className="inline-block w-3 h-3 rounded-full"
-                          style={{ backgroundColor: rgbaToHex(teeColours.redTeePointLatLong) }}/>
-                    <span>{teeLabels.redTeePointLatLong} Tee ({holeNumber})</span>
+                          style={{backgroundColor: rgbaToHex(teeColours.redTeePointLatLong)}}/>
+                    <span>Front Tee ({holeNumber})</span>
                 </div>
             </div>
 
@@ -405,30 +407,30 @@ export default function MapPicker({
                                 className="w-full text-left px-2 py-1 hover:bg-muted rounded"
                                 onClick={() => placeOne("whiteTeePointLatLong")}
                             >
-                                Place White Tee
+                                Place Back Tee
                             </button>
 
                             <button
                                 className="w-full text-left px-2 py-1 hover:bg-muted rounded"
                                 onClick={() => placeOne("yellowTeePointLatLong")}
                             >
-                                Place Yellow Tee
+                                Place Middle Tee
                             </button>
 
                             <button
                                 className="w-full text-left px-2 py-1 hover:bg-muted rounded"
                                 onClick={() => placeOne("redTeePointLatLong")}
                             >
-                                Place Red Tee
+                                Place Front Tee
                             </button>
                         </div>
                     )}
-                    <ZoomControl position="bottomright" />
+                    <ZoomControl position="bottomright"/>
 
-                    <ZoomWatcher onZoom={setZoom} />
+                    <ZoomWatcher onZoom={setZoom}/>
                     <RightClickListener
                         onOpen={(lat, lon, x, y) =>
-                            setContextMenu({ lat, lon, x, y, open: true })
+                            setContextMenu({lat, lon, x, y, open: true})
                         }
                     />
                     <CursorTracker setCursor={setCursor}/>
@@ -449,7 +451,7 @@ export default function MapPicker({
                             position={[positions[key].lat, positions[key].lon]}
                             icon={markerIcons[key]}
                             draggable
-                            eventHandlers={{ dragend: handleDragEnd(key) }}
+                            eventHandlers={{dragend: handleDragEnd(key)}}
                         />
                     ))}
                 </MapContainer>

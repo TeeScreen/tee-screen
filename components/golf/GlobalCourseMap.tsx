@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import {useState, useEffect} from "react";
 import {
     MapContainer,
     TileLayer,
@@ -10,8 +10,8 @@ import {
 } from "react-leaflet";
 import "leaflet/dist/leaflet.css";
 import L from "leaflet";
-import { Button } from "@/components/ui/button";
-import { Globe, Map as MapIcon, Info, Loader2, Plus, Minus } from "lucide-react";
+import {Button} from "@/components/ui/button";
+import {Globe, Map as MapIcon, Info, Loader2, Plus, Minus} from "lucide-react";
 import {
     Dialog,
     DialogContent,
@@ -37,7 +37,7 @@ export type HoleData = {
     redTeePointLatLong: LatLon;
 };
 
-function ZoomWatcher({ onZoom }: { onZoom: (z: number) => void }) {
+function ZoomWatcher({onZoom}: { onZoom: (z: number) => void }) {
     useMapEvents({
         zoom(e) {
             onZoom(e.target.getZoom());
@@ -155,7 +155,7 @@ export default function GlobalCourseMap({
         setLocalHoles((prev) =>
             prev.map((h) =>
                 h.holeNumber === holeNumber
-                    ? { ...h, [key]: coords }
+                    ? {...h, [key]: coords}
                     : h
             )
         );
@@ -176,7 +176,8 @@ export default function GlobalCourseMap({
         <div className="relative w-full h-full">
 
             {/* ⭐ Vertical Hole Filter Panel */}
-            <div className="absolute top-3 left-3 z-[1000] backdrop-blur-md px-3 py-3 rounded shadow flex flex-col gap-2 w-24">
+            <div
+                className="absolute top-3 left-3 z-[1000] backdrop-blur-md px-3 py-3 rounded shadow flex flex-col gap-2 w-24">
 
                 <Button
                     size="sm"
@@ -196,7 +197,7 @@ export default function GlobalCourseMap({
                     Hide
                 </Button>
 
-                <div className="border-t my-1" />
+                <div className="border-t my-1"/>
                 <div className="flex flex-col gap-2 overflow-y-auto max-h-[60vh] scrollbar-hide">
                     {holes.map((h) => (
                         <Button
@@ -227,10 +228,10 @@ export default function GlobalCourseMap({
                         setLocalHoles(prev =>
                             prev.map(h => ({
                                 ...h,
-                                holePointLatLong: { ...clubLocation },
-                                whiteTeePointLatLong: { ...clubLocation },
-                                yellowTeePointLatLong: { ...clubLocation },
-                                redTeePointLatLong: { ...clubLocation },
+                                holePointLatLong: {...clubLocation},
+                                whiteTeePointLatLong: {...clubLocation},
+                                yellowTeePointLatLong: {...clubLocation},
+                                redTeePointLatLong: {...clubLocation},
                             }))
                         );
                     }}
@@ -248,7 +249,7 @@ export default function GlobalCourseMap({
                     variant="secondary"
                     onClick={() => setZoom(z => Math.max(1, z - 1))}
                 >
-                    <Minus className="h-4 w-4" />
+                    <Minus className="h-4 w-4"/>
                 </Button>
 
                 {/* Zoom In */}
@@ -257,7 +258,7 @@ export default function GlobalCourseMap({
                     variant="secondary"
                     onClick={() => setZoom(z => Math.min(19, z + 1))}
                 >
-                    <Plus className="h-4 w-4" />
+                    <Plus className="h-4 w-4"/>
                 </Button>
 
                 {/* Satellite / Street */}
@@ -269,9 +270,9 @@ export default function GlobalCourseMap({
                     }
                 >
                     {mapType === "satellite" ? (
-                        <MapIcon className="h-4 w-4" />
+                        <MapIcon className="h-4 w-4"/>
                     ) : (
-                        <Globe className="h-4 w-4" />
+                        <Globe className="h-4 w-4"/>
                     )}
                 </Button>
 
@@ -281,7 +282,7 @@ export default function GlobalCourseMap({
                     variant="secondary"
                     onClick={() => setInfoOpen(true)}
                 >
-                    <Info className="h-4 w-4" />
+                    <Info className="h-4 w-4"/>
                 </Button>
             </div>
 
@@ -301,31 +302,31 @@ export default function GlobalCourseMap({
             {/* ⭐ Legend (shifted right to avoid overlap) */}
             <div
                 className="absolute bottom-3 z-[1000] bg-muted shadow-md rounded-md px-3 py-2 text-xs space-y-1"
-                style={{ left: "140px" }}
+                style={{left: "140px"}}
             >
                 <p className="font-semibold text-[11px] tracking-tight">Legend</p>
 
                 <div className="flex items-center gap-2">
-                    <div className="w-3 h-3 bg-[#00c853] rotate-45 border border-white" />
+                    <div className="w-3 h-3 bg-[#00c853] rotate-45 border border-white"/>
                     <span>Hole Center</span>
                 </div>
 
                 <div className="flex items-center gap-2">
                     <span className="inline-block w-3 h-3 rounded-full"
-                          style={{ backgroundColor: rgbaToHex(teeSettings.TeeColourWhite) }}/>
-                    <span>{teeSettings.whiteTeeLabel} Tee</span>
+                          style={{backgroundColor: rgbaToHex(teeSettings.TeeColourWhite)}}/>
+                    <span>Back Tee</span>
                 </div>
 
                 <div className="flex items-center gap-2">
                     <span className="inline-block w-3 h-3 rounded-full"
-                          style={{ backgroundColor: rgbaToHex(teeSettings.TeeColourYellow) }}/>
-                    <span>{teeSettings.yellowTeeLabel} Tee</span>
+                          style={{backgroundColor: rgbaToHex(teeSettings.TeeColourYellow)}}/>
+                    <span>Middle Tee</span>
                 </div>
 
                 <div className="flex items-center gap-2">
                     <span className="inline-block w-3 h-3 rounded-full"
-                          style={{ backgroundColor: rgbaToHex(teeSettings.TeeColourRed) }}/>
-                    <span>{teeSettings.redTeeLabel} Tee</span>
+                          style={{backgroundColor: rgbaToHex(teeSettings.TeeColourRed)}}/>
+                    <span>Front Tee</span>
                 </div>
             </div>
 
@@ -336,7 +337,7 @@ export default function GlobalCourseMap({
                 zoomControl={false}
                 className="w-full h-full"
             >
-                <ZoomWatcher onZoom={setZoom} />
+                <ZoomWatcher onZoom={setZoom}/>
 
                 <TileLayer
                     url={mapType === "satellite" ? satelliteTiles : streetTiles}
@@ -370,7 +371,7 @@ export default function GlobalCourseMap({
                             },
                         ];
 
-                        return markers.map(({ key, coords, icon }) => (
+                        return markers.map(({key, coords, icon}) => (
                             <Marker
                                 key={`${holeNum}-${key}`}
                                 position={[coords.lat, coords.lon]}
@@ -398,7 +399,7 @@ export default function GlobalCourseMap({
 
                 <Button onClick={handleConfirm} disabled={saving}>
                     {saving ? (
-                        <Loader2 className="h-4 w-4 animate-spin" />
+                        <Loader2 className="h-4 w-4 animate-spin"/>
                     ) : (
                         "Confirm Changes"
                     )}

@@ -64,6 +64,7 @@ export function usePreviewData() {
         footballNews: "https://www.teescreen.co.uk/",
         hideHandicapOnScreen: false,
         handicapLoginURL: "",
+        hideCheckInOnScreen: false,
     })
 
     const [courseData, setCourseData] = useState<CourseData[]>()
@@ -118,6 +119,7 @@ export function usePreviewData() {
             footballNews: data?.twitterURL ?? "https://www.teescreen.co.uk/",
             hideHandicapOnScreen: data?.hideHandicapOnScreen ?? false,
             handicapLoginURL: data?.handicapLoginURL ?? "",
+            hideCheckInOnScreen: data?.hideCheckInOnScreen ?? false,
         })
 
         setTeeData({
