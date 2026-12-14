@@ -59,8 +59,9 @@ export const PreviewOverlayModal = memo(function PreviewOverlayModal({
                 "https://www.hockleygolfclub.com",
                 "www.hockleygolfclub.com",
                 "https://wrexham.intelligentgolf",
-                "https://www.wrexhamgolfclub.co.uk"
-
+                "https://www.wrexhamgolfclub.co.uk",
+                "https://www.mytimeactive.co.uk",
+                "www.mytimeactive.co.uk"
 
                 // Add known sites that require proxying
             ];
@@ -77,8 +78,7 @@ export const PreviewOverlayModal = memo(function PreviewOverlayModal({
         case 'url': {
             let url = overlayContent.src;
 
-            if(requiresProxy(url))
-            {
+            if (requiresProxy(url)) {
                 url = `/api/proxy?url=${encodeURIComponent(overlayContent.src)}`;
             }
             const [isLoading, setIsLoading] = React.useState(true);
