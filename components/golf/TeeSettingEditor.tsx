@@ -83,41 +83,22 @@ export function TeeSettingsEditor({localJson, updateJson}: TeeSettingsEditorProp
                                     dependencies: [{path: "hideHandicapOnScreen", value: false}]
                                 },
                                 {
-                                    path: "whiteTeeLabel",
-                                    label: "Back Tee Label",
-                                    type: "text",
-                                    tag: "back tee settings",
-                                },
-                                {
                                     path: "TeeColourWhite",
-                                    label: "Back Tee Colour",
+                                    label: "Default Back Tee Colour",
                                     type: "color",
-                                    tag: "back tee settings",
-                                },
-                                {
-                                    path: "yellowTeeLabel",
-                                    label: "Middle Tee Label",
-                                    type: "text",
-                                    tag: "middle tee settings",
+                                    tag: "general course settings",
                                 },
                                 {
                                     path: "TeeColourYellow",
-                                    label: "Middle Tee Colour",
+                                    label: "Default Middle Tee Colour",
                                     type: "color",
-                                    tag: "middle tee settings",
-                                },
-
-                                {
-                                    path: "redTeeLabel",
-                                    label: "Front Tee Label",
-                                    type: "text",
-                                    tag: "front tee settings",
+                                    tag: "general course settings",
                                 },
                                 {
                                     path: "TeeColourRed",
-                                    label: "Front Tee Colour",
+                                    label: "Default Front Tee Colour",
                                     type: "color",
-                                    tag: "front tee settings",
+                                    tag: "general course settings",
                                 },
                             ]}
                             action={updateScreenJson}

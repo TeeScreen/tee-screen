@@ -289,13 +289,54 @@ export function GolfCoursesEditor({
 
                             <AccordionContent className="space-y-6">
 
-                                {/* <JsonFieldEditor
+                                <JsonFieldEditor
                                     json={localJson}
                                     paths={[
-                                        { path: `golfCoursesData.${courseName}.courseColour`, label: "Course Hole Colour", type: "color", tag: "course settings" },
+                                        {
+                                            path: `golfCoursesData.${courseName}.overrideDefaultColours`,
+                                            label: "Override General Colours",
+                                            type: "bool",
+                                            tag: "course settings"
+                                        },
+                                        {
+                                            path: `golfCoursesData.${courseName}.courseTeeColours.TeeColourBack`,
+                                            label: "Back Tee Colour",
+                                            type: "color",
+                                            tag: "course settings",
+                                            dependencies: [{
+                                                path: `golfCoursesData.${courseName}.overrideDefaultColours`,
+                                                value: true
+                                            }],
+                                            placeholder: {r: 255, g: 255, b: 255, a: 255},
+
+                                        },
+                                        {
+                                            path: `golfCoursesData.${courseName}.courseTeeColours.TeeColourMiddle`,
+                                            label: "Middle Tee Colour",
+                                            type: "color",
+                                            tag: "course settings",
+                                            dependencies: [{
+                                                path: `golfCoursesData.${courseName}.overrideDefaultColours`,
+                                                value: true
+                                            }],
+                                            placeholder: {r: 255, g: 255, b: 255, a: 255},
+
+                                        },
+                                        {
+                                            path: `golfCoursesData.${courseName}.courseTeeColours.TeeColourFront`,
+                                            label: "Front Tee Colour",
+                                            type: "color",
+                                            tag: "course settings",
+                                            dependencies: [{
+                                                path: `golfCoursesData.${courseName}.overrideDefaultColours`,
+                                                value: true
+                                            }],
+                                            placeholder: {r: 255, g: 255, b: 255, a: 255},
+
+                                        }
                                     ]}
                                     action={updateScreenJson}
-                                />*/}
+                                />
 
 
                                 <HolesEditorWrapper

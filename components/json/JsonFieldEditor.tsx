@@ -1,12 +1,12 @@
 "use client";
 
-import { useRef, useState, useEffect } from "react";
+import {useRef, useState, useEffect} from "react";
 import InputField from "@/components/forms/InputField";
 import SelectField from "@/components/forms/SelectField";
-import { useDirtyState, usePreviewState } from "@/stores/user-store";
-import { useForm } from "react-hook-form";
-import { Loader2 } from "lucide-react";
-import { FONT_OPTIONS, EFont } from "@/data/font";
+import {useDirtyState, usePreviewState} from "@/stores/user-store";
+import {useForm} from "react-hook-form";
+import {Loader2} from "lucide-react";
+import {FONT_OPTIONS, EFont} from "@/data/font";
 import {ColorPickerWrapper} from "@/components/ColorPicker";
 
 function getValue(obj: any, path: string) {
@@ -39,6 +39,9 @@ function setValue(obj: any, path: string, value: any) {
             if (idx === keys.length - 1) {
                 current[key] = value;
             } else {
+                if (current[key] == null) {
+                    current[key] = {};
+                }
                 current = current[key];
             }
         }
@@ -60,14 +63,14 @@ export function JsonFieldEditor({
         tag: string;
         placeholder?: any;
         options?: { label: string; value: string }[];
-        dependencies? : {path:string; value: boolean} [];
+        dependencies?: { path: string; value: boolean } [];
     }[];
     action: (formData: FormData) => void;
 }) {
     const [localJson, setLocalJson] = useState(json);
     const hiddenInputRef = useRef<HTMLInputElement>(null);
-    const { setDirty } = useDirtyState();
-    const { setDraftJson } = usePreviewState();
+    const {setDirty} = useDirtyState();
+    const {setDraftJson} = usePreviewState();
     const [isSaving, setIsSaving] = useState(false);
 
     const form = useForm({
@@ -152,15 +155,13 @@ export function JsonFieldEditor({
     ------------------------------------------------------- */
     function ensurePath(field: any) {
         const currentValue = getValue(localJson, field.path);
-
         if (currentValue !== undefined) return currentValue;
 
         let defaultValue;
 
-        if(field.placeholder) {
+        if (field.placeholder) {
             defaultValue = field.placeholder;
-        }
-        else{
+        } else {
             switch (field.type) {
                 case "text":
                     defaultValue = "";
@@ -169,7 +170,7 @@ export function JsonFieldEditor({
                     defaultValue = false;
                     break;
                 case "color":
-                    defaultValue = { r: 1, g: 1, b: 1, a: 1 };
+                    defaultValue = {r: 1, g: 1, b: 1, a: 1};
                     break;
                 case "number":
                     defaultValue = field.options?.[0]?.value ?? 0;
@@ -205,11 +206,11 @@ export function JsonFieldEditor({
 
     const getIsDependent = (dependencies: { path: string; value: boolean }[]) => {
         if (!dependencies || dependencies.length === 0) return "";
-
         const isBlocked = dependencies.some(dep => {
-            const current = localJson[dep.path];
+            const current = getValue(localJson, dep.path);
             return current !== dep.value;
         });
+
 
         return isBlocked ? "pointer-events-none opacity-50" : "";
     };
@@ -250,7 +251,7 @@ export function JsonFieldEditor({
 
                                     if (field.type === "color") {
 
-                                        let rgba = currentValue || { r: 0, g: 0, b: 0, a: 1 };
+                                        let rgba = currentValue || {r: 0, g: 0, b: 0, a: 1};
 
                                         if (
                                             rgba.r === 1 &&
@@ -276,7 +277,7 @@ export function JsonFieldEditor({
                                             const r = parseInt(hex.slice(1, 3), 16);
                                             const g = parseInt(hex.slice(3, 5), 16);
                                             const b = parseInt(hex.slice(5, 7), 16);
-                                            return { r, g, b, a: alpha };
+                                            return {r, g, b, a: alpha};
                                         };
 
                                         const hex = toHex(rgba);
@@ -294,7 +295,7 @@ export function JsonFieldEditor({
                                                         toHex(localJson.BottomNoticeBoardColour),
                                                         toHex(localJson.UIColor),
                                                     ]}
-                                                    onChange={({ hex, alpha }) => {
+                                                    onChange={({hex, alpha}) => {
                                                         const updatedRgba = hexToRgba(hex, alpha);
                                                         handleChange(field.path, updatedRgba);
                                                     }}
