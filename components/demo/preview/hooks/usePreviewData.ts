@@ -122,12 +122,6 @@ export function usePreviewData() {
             hideCheckInOnScreen: data?.hideCheckInOnScreen ?? false,
         })
 
-        setTeeData({
-            TeeColourWhite: data?.TeeColourWhite,
-            TeeColourYellow: data?.TeeColourYellow,
-            TeeColourRed: data?.TeeColourRed
-        })
-
         /** -------------------------------
          *  PARSE GOLF HOLE DATA (x/y DTO)
          *  ------------------------------- */
@@ -194,6 +188,20 @@ export function usePreviewData() {
         setCourseColour(data?.golfCoursesData?.[rawSelectedCourse]?.courseColour ?? {r: 255, g: 255, b: 255, a: 255});
 
         setHoleData(parsedHoles);
+
+        if (data?.golfCoursesData?.[rawSelectedCourse]?.overrideDefaultColours) {
+            setTeeData({
+                TeeColourWhite: data?.golfCoursesData?.[rawSelectedCourse]?.courseTeeColours?.TeeColourBack ?? data?.TeeColourWhite,
+                TeeColourYellow: data?.golfCoursesData?.[rawSelectedCourse]?.courseTeeColours?.TeeColourMiddle ?? data?.TeeColourYellow,
+                TeeColourRed: data?.golfCoursesData?.[rawSelectedCourse]?.courseTeeColours?.TeeColourFront ?? data?.TeeColourRed
+            })
+        } else {
+            setTeeData({
+                TeeColourWhite: data?.TeeColourWhite,
+                TeeColourYellow: data?.TeeColourYellow,
+                TeeColourRed: data?.TeeColourRed
+            })
+        }
 
         setHandicapData(data?.golfCoursesData?.[rawSelectedCourse]?.handicapData ?? []);
 
