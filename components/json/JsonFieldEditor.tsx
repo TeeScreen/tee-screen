@@ -212,7 +212,7 @@ export function JsonFieldEditor({
         });
 
 
-        return isBlocked ? "pointer-events-none opacity-50" : "";
+        return isBlocked ? "pointer-events-none opacity-50 hidden" : "";
     };
     /* -------------------------------------------------------
        Render
