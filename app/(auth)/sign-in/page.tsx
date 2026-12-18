@@ -1,14 +1,14 @@
 "use client";
 
-import { useForm } from "react-hook-form";
-import { Button } from "@/components/ui/button";
+import {useForm} from "react-hook-form";
+import {Button} from "@/components/ui/button";
 import InputField from "@/components/forms/InputField";
 import FooterLink from "@/components/forms/FooterLink";
-import { requestPasswordReset, signInWithEmail } from "@/lib/actions/auth.actions";
-import { toast } from "sonner";
-import { useRouter } from "next/navigation";
-import { GoogleSignInButton } from "@/components/profile/GoogleSignIn";
-import { useState } from "react";
+import {requestPasswordReset, signInWithEmail} from "@/lib/actions/auth.actions";
+import {toast} from "sonner";
+import {useRouter} from "next/navigation";
+import {GoogleSignInButton} from "@/components/profile/GoogleSignIn";
+import {useState} from "react";
 import {FirstTimeUserGuideMenu} from "@/components/guide/FirstTimeUserGuide";
 import {GuideMenu} from "@/components/GuideMenu";
 
@@ -21,7 +21,7 @@ const SignIn = () => {
         register,
         handleSubmit,
         watch,
-        formState: { errors, isSubmitting },
+        formState: {errors, isSubmitting},
     } = useForm<SignInFormData>({
         defaultValues: {
             email: "",
@@ -45,7 +45,7 @@ const SignIn = () => {
 
                 const res = await fetch(
                     `https://teescreenapp.com/api/validate_login.php?user=${data.email}&password=${data.password}`,
-                    { cache: "no-store" }
+                    {cache: "no-store"}
                 );
 
                 const check = await res.json();
@@ -104,38 +104,38 @@ const SignIn = () => {
                     type="password"
                     register={register}
                     error={errors.password}
-                    validation={{ required: "Password is required" }}
+                    validation={{required: "Password is required"}}
                 />
 
                 <Button type="submit" disabled={isSubmitting} className="w-full mt-5">
                     {isSubmitting ? "Signing In" : "Sign In"}
                 </Button>
 
-                {showForgotPassword && (
-                    <Button
-                        type="button"
-                        variant="ghost"
-                        className="w-full"
-                        onClick={forgotPassword}
-                    >
-                        Forgot password?
-                    </Button>
-                )}
 
-                <GoogleSignInButton />
+                <GoogleSignInButton/>
+                <Button
+                    type="button"
+                    variant="ghost"
+                    className="w-full"
+                    onClick={forgotPassword}
+                >
+                    Forgot password?
+                </Button>
 
                 {showFirstTimeUser && (
-                    <div className="bg-muted w-full flex flex-col items-center justify-center py-4 gap-2 text-center rounded-md">                        <span>Screen Login details not working? Please read</span>
-                        <FirstTimeUserGuideMenu />
+                    <div
+                        className="bg-muted w-full flex flex-col items-center justify-center py-4 gap-2 text-center rounded-md">
+                        <span>Screen Login details not working? Please read</span>
+                        <FirstTimeUserGuideMenu/>
                     </div>
                 )}
 
                 {/* Floating Guide Menu*/}
                 <div className="fixed bottom-4 right-4 z-50">
-                    <FirstTimeUserGuideMenu />
+                    <FirstTimeUserGuideMenu/>
                 </div>
 
-                <FooterLink text="Don't have an account?" linkText="Create account" href="/sign-up" />
+                <FooterLink text="Don't have an account?" linkText="Create account" href="/sign-up"/>
             </form>
         </>
     );

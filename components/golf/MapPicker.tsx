@@ -38,44 +38,6 @@ function ZoomWatcher({onZoom}: { onZoom: (z: number) => void }) {
     return null;
 }
 
-function useMapPickerShortcuts(
-    cursor: { lat: number; lon: number } | null,
-    actions: {
-        placeOne: (key: MarkerKey, lat: number, lon: number) => void;
-        placeAll: (lat: number, lon: number) => void;
-    }
-) {
-    useEffect(() => {
-        const handler = (e: KeyboardEvent) => {
-            if (!cursor) return;
-
-            const {lat, lon} = cursor;
-
-            switch (e.key.toLowerCase()) {
-                case "1":
-                    actions.placeOne("holePointLatLong", lat, lon);
-                    console.log("fire in the hole ", lat, " ", lon);
-                    break;
-                case "4":
-                    actions.placeOne("whiteTeePointLatLong", lat, lon);
-                    break;
-                case "3":
-                    actions.placeOne("yellowTeePointLatLong", lat, lon);
-                    break;
-                case "2":
-                    actions.placeOne("redTeePointLatLong", lat, lon);
-                    break;
-                case "a":
-                    actions.placeAll(lat, lon);
-                    break;
-            }
-        };
-
-        window.addEventListener("keydown", handler);
-        return () => window.removeEventListener("keydown", handler);
-    }, [cursor, actions]);
-}
-
 
 export default function MapPicker({
                                       points,
@@ -211,6 +173,53 @@ export default function MapPicker({
         y: 0,
         open: false,
     });
+
+    function useMapPickerShortcuts(
+        //cursor: { lat: number; lon: number } | null,
+        actions: {
+            placeOne: (key: MarkerKey, lat: number, lon: number) => void;
+            placeAll: (lat: number, lon: number) => void;
+        }
+    ) {
+        useEffect(() => {
+            const handler = (e: KeyboardEvent) => {
+                if (!cursor) {
+                    useMapEvents({
+                        mousemove(e) {
+                            setCursor({lat: e.latlng.lat, lon: e.latlng.lng});
+                        },
+                    });
+                }
+
+
+                const lat = cursor?.lat ?? 0;
+                const lon = cursor?.lon ?? 0;
+
+
+                switch (e.key.toLowerCase()) {
+                    case "1":
+                        actions.placeOne("holePointLatLong", lat, lon);
+                        console.log("fire in the hole ", lat, " ", lon);
+                        break;
+                    case "4":
+                        actions.placeOne("whiteTeePointLatLong", lat, lon);
+                        break;
+                    case "3":
+                        actions.placeOne("yellowTeePointLatLong", lat, lon);
+                        break;
+                    case "2":
+                        actions.placeOne("redTeePointLatLong", lat, lon);
+                        break;
+                    case "a":
+                        actions.placeAll(lat, lon);
+                        break;
+                }
+            };
+
+            window.addEventListener("keydown", handler);
+            return () => window.removeEventListener("keydown", handler);
+        }, [cursor, actions]);
+    }
 
 
     function RightClickListener({
@@ -433,8 +442,6 @@ export default function MapPicker({
                             setContextMenu({lat, lon, x, y, open: true})
                         }
                     />
-                    <CursorTracker setCursor={setCursor}/>
-
 
                     <TileLayer
                         url={mapType === "satellite" ? satelliteTiles : streetTiles}
