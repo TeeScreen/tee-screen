@@ -279,7 +279,7 @@ export default function MapPicker({
         return null;
     }
 
-    useMapPickerShortcuts(cursor, {placeOne, placeAll});
+    //useMapPickerShortcuts(cursor, {placeOne, placeAll});
 
     const satelliteTiles =
         "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}";
